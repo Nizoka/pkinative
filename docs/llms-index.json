@@ -18,8 +18,8 @@
     {
       "url": "llms-full.txt",
       "description": "llms.txt, the README and every guide in one text.",
-      "bytes": 475963,
-      "approxTokens": 118991
+      "bytes": 476396,
+      "approxTokens": 119099
     },
     {
       "url": "llms-recipes.txt",

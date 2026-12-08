@@ -194,6 +194,8 @@ const PERTURBATIONS: Readonly<Record<string, Mutation>> = {
     'external-links': (f) => edit(f, 'README.md', /\n$/, '\nSee [the RFC](http://www.rfc-editor.org/rfc/rfc5280).\n'),
     // A foreign fixture dropped from its annotation: the catch-all would then
     // relicense a certificate ISRG published as pkinative's MIT.
+    // One character of the published Bitcoin address mistyped in one of its three copies: a payment sent there is lost.
+    'funding': (f) => edit(f, 'SUPPORT.md', 'bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk', 'bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rj'),
     'reuse-shape': (f) => edit(f, 'REUSE.toml', '    "tests/fixtures/certs/lets-encrypt-r12.der",\n', ''),
     // A function the manifest lists and no suite ever imports by name.
     'export-exercised': (f) => edit(f, 'docs/assets/api.json', '"exports": [', '"exports": [{"name":"encodeNothing","kind":"function","module":"src/asn1/asn1-encode.ts","signature":"export function encodeNothing(): Uint8Array"},'),

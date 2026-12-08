@@ -243,10 +243,13 @@ pkinative grew out of the X.509 and CMS code pdfnative wrote for PDF signatures.
 
 ## Support the project
 
-pkinative is MIT-licensed and free. Two things fund the time spent on it:
+pkinative is MIT-licensed and free. Three things fund the time spent on it:
 
 - **[GitHub Sponsors](https://github.com/sponsors/Nizoka)** — once or monthly.
 - **A [Plika](https://plika.app) licence** — the personal-finance application of pkinative's author. It is the purchase of that product, not a donation, and it buys nothing in pkinative: neither support nor priority.
+- **Bitcoin** — `bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk` (native SegWit; the BIP-21 URI and how to check the address are in [SUPPORT.md](SUPPORT.md#bitcoin)).
+
+What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys nothing in pkinative — neither support nor priority. A payment in Bitcoin is not refundable.
 
 Starring the repository helps too. Where to ask a question, report a bug or write to the project: [SUPPORT.md](SUPPORT.md).
 

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Nizoka",
+    "email": "hello@pkinative.dev",
+    "description": "Author and maintainer of pkinative, the zero-dependency PKI engine, published by 2x2 (https://2x2.fr/).",
+    "webpageUrl": {
+      "url": "https://github.com/Nizoka"
+    }
+  },
+  "projects": [
+    {
+      "guid": "pkinative",
+      "name": "pkinative",
+      "description": "Zero-dependency TypeScript toolkit for PKI data: strict X.690 DER, RFC 7468 PEM, RFC 5280 certificates, paths and revocation, CMS and RFC 3161 timestamps, PKCS#8 and PKCS#12. Every signature goes through Web Crypto.",
+      "webpageUrl": {
+        "url": "https://github.com/Nizoka/pkinative"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/Nizoka/pkinative"
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "pki",
+        "x509",
+        "asn1",
+        "cryptography",
+        "security",
+        "post-quantum",
+        "typescript",
+        "zero-dependency"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/Nizoka",
+        "description": "GitHub Sponsors, once or monthly."
+      },
+      {
+        "guid": "bitcoin",
+        "type": "other",
+        "address": "bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk",
+        "description": "Bitcoin (BTC) mainnet, native SegWit (bech32, P2WPKH). BIP-21: bitcoin:bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk"
+      }
+    ],
+    "plans": [
+      {
+        "guid": "github-sponsors",
+        "status": "active",
+        "name": "GitHub Sponsors",
+        "description": "Sponsor the maintainer, once or monthly, any amount. Business income of 2x2, not a donation: no tax receipt, and it buys neither support nor priority.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "monthly",
+        "channels": [
+          "github-sponsors"
+        ]
+      },
+      {
+        "guid": "bitcoin",
+        "status": "active",
+        "name": "Bitcoin",
+        "description": "A one-time payment of any amount, to the address of the bitcoin channel. Business income of 2x2, not a donation: not refundable, no tax receipt, and it buys neither support nor priority.",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "bitcoin"
+        ]
+      }
+    ],
+    "history": null
+  }
+}

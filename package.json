@@ -146,6 +146,10 @@
     {
       "type": "individual",
       "url": "https://plika.app"
+    },
+    {
+      "type": "bitcoin",
+      "url": "https://github.com/Nizoka/pkinative/blob/main/SUPPORT.md#bitcoin"
     }
   ],
   "engines": {
