@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Security
+
+- **chore(deps-dev): three critical advisories against `cross-spawn` closed** — `cross-spawn` 7.1.2 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f: command and argument injection on Windows), reached through eslint; and typescript-eslint 8.75.0 brings `minimatch` 11.0.12 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, moderate). All development-only: the published package has no dependency. `npm audit` reports no vulnerability.
+
 ### Documentation
 
 - **docs(satellites): pkinative-cli 1.1.0 and pkinative-mcp 1.1.0 on the site.** The two satellites, published on 2026-11-29 and 2026-12-05 and pinning `pkinative ^1.1.0`, are recorded in `docs/assets/ecosystem.json` by `npm run satellites:sync`, which read each package's `docs/assets/surface.json` for the first time (contract mode). pkinative-cli has 19 commands and 57 invocations — `acert inspect`, `acert verify-signature`, `ocsp inspect-request` and `tsp inspect-request` are new — and pkinative-mcp has 38 tools, `inspect_attribute_certificate`, `verify_attribute_certificate_signature`, `inspect_ocsp_request` and `inspect_timestamp_request` being new. The CLI and MCP guides document them; the capability matrix of `docs/data/surfaces.json` and of the choosing guide has no `pending` row left, and gains the attribute-certificate row the guide lacked; each use-case guide gains a fifth case with its diagram; and every output the guides quote was replayed against both programs at their 1.1.0 tags — which corrected the server's error example in the errors guide.
