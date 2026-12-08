@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "engine": {
     "package": "pkinative",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "loader": "docs/playgrounds/load-engine.js",
     "cdn": ["esm.sh", "cdn.jsdelivr.net"]
   },
@@ -73,7 +73,7 @@
       "title": "PKI toolkit",
       "surface": "library",
       "engine": "pkinative",
-      "purpose": "PEM, DER, hexadecimal and base64 conversion; OID resolution and encoding; fingerprints and key identifiers; a certification request, a CRL or an OCSP response read and its signature checked; a certification request built with a key the page generates; and a chain verdict with every reason code.",
+      "purpose": "PEM, DER, hexadecimal and base64 conversion; OID resolution and encoding; fingerprints and key identifiers; a certification request, a CRL, an OCSP response or an attribute certificate read and its signature checked; an OCSP request or a time-stamp request written by the engine and read back; a certification request built with a key the page generates, and an attribute certificate the page assembles from the structural encoders because pkinative writes none; and a chain verdict with every reason code.",
       "controls": [
         {
           "id": "conv-sample",
@@ -126,7 +126,22 @@
         {
           "id": "insp-kind",
           "kind": "select",
-          "meaning": "certification request, CRL or OCSP response"
+          "meaning": "certification request, CRL, OCSP response, attribute certificate, OCSP request or time-stamp request"
+        },
+        {
+          "id": "acert-make",
+          "kind": "button",
+          "meaning": "assemble and sign an attribute certificate in the tab, then read it and check its signature"
+        },
+        {
+          "id": "ocspreq-make",
+          "kind": "button",
+          "meaning": "write an OCSP request with the engine, then read it back"
+        },
+        {
+          "id": "tsq-make",
+          "kind": "button",
+          "meaning": "write a time-stamp request with the engine, then read it back"
         },
         {
           "id": "insp-file",
@@ -138,7 +153,8 @@
         },
         {
           "id": "insp-issuer",
-          "kind": "select"
+          "kind": "select",
+          "meaning": "the certificate a CRL, OCSP response or attribute certificate signature is checked against"
         },
         {
           "id": "insp-serial",
@@ -172,7 +188,7 @@
           "kind": "button"
         }
       ],
-      "exercises": ["decodePem", "encodePem", "isValidOid", "getOidName", "encodeOid", "encodeObjectIdentifier", "decodeOid", "OID_REGISTRY", "computeFingerprint", "computeFingerprintAsync", "formatFingerprint", "computeKeyIdentifier", "parseCertificate", "parseCertificationRequest", "verifyCertificationRequest", "createCertificationRequest", "encodeSubjectAltName", "parseCertificateList", "findRevocation", "verifyCrlSignature", "parseOcspResponse", "verifyOcspSignature", "verifyCertificateChain"],
+      "exercises": ["decodePem", "encodePem", "isValidOid", "getOidName", "encodeOid", "encodeObjectIdentifier", "decodeOid", "OID_REGISTRY", "computeFingerprint", "computeFingerprintAsync", "formatFingerprint", "computeKeyIdentifier", "parseCertificate", "parseCertificationRequest", "verifyCertificationRequest", "createCertificationRequest", "encodeSubjectAltName", "parseCertificateList", "findRevocation", "verifyCrlSignature", "parseOcspResponse", "verifyOcspSignature", "parseAttributeCertificate", "verifyAttributeCertificateSignature", "parseOcspRequest", "createOcspRequest", "parseTimeStampRequest", "createTimeStampRequest", "createCertificate", "encodeKeyUsage", "encodeSignatureAlgorithm", "encodeSequence", "encodeInteger", "encodeImplicit", "encodeExplicit", "encodeString", "encodeTime", "encodeBitString", "encodeAttribute", "encodeExtensions", "encodeAuthorityKeyIdentifier", "getExtension", "verifyCertificateChain"],
       "output": "one result panel per tool; the chain verdict with its reasons table"
     },
     {
@@ -187,7 +203,7 @@
         {
           "id": "preset",
           "kind": "select",
-          "meaning": "a preset taken from the CLI samples"
+          "meaning": "a preset: one of the CLI's sample scripts, a line of the CLI guide, or an invocation new in 1.1.0 written from the command surface"
         },
         {
           "id": "reset",
@@ -241,7 +257,7 @@
       "title": "MCP tool explorer",
       "surface": "mcp",
       "engine": "pkinative",
-      "purpose": "Configure an MCP client for pkinative-mcp, then take each of its tools: the tools/call payload, and the engine call behind it run in the tab on a sample, an object the page builds or a file you drop, with what only the Node server can do (the sandbox, the cache, operator ceilings, files on disk) answered as BROWSER_LIMITATION.",
+      "purpose": "Configure an MCP client for pkinative-mcp, then take each of its tools: the tools/call payload, and the engine call behind it run in the tab on a sample, an object the page builds or a file you drop, with what only the Node server can do (the sandbox, the cache, operator ceilings, files on disk) answered as BROWSER_LIMITATION. The attribute certificate it reads is assembled by the page from the structural encoders, because pkinative writes none.",
       "controls": [
         {
           "id": "tab-desktop",
@@ -279,7 +295,7 @@
         {
           "id": "file",
           "kind": "file",
-          "meaning": "a certificate, a CSR, a CRL, an OCSP response, a CMS .p7s, a .tsr, a test key or a test PKCS#12"
+          "meaning": "a certificate, a CSR, an attribute certificate, a CRL, an OCSP request or response, a CMS .p7s, a .tsq, a .tsr, a test key or a test PKCS#12"
         },
         {
           "id": "forget",
@@ -291,7 +307,7 @@
           "meaning": "stays in the tab, never in a payload"
         }
       ],
-      "exercises": ["convert_pem", "resolve_oid", "compute_fingerprint", "decode_asn1", "encode_asn1", "inspect_certificate", "create_certificate", "encode_x509_structure", "decode_extension", "check_certificate_name", "check_certificate_purpose", "inspect_csr", "create_csr", "verify_certificate_chain", "build_certificate_path", "validate_certificate_path", "inspect_crl", "check_crl_revocation", "create_ocsp_request", "inspect_ocsp_response", "check_ocsp_status", "sign_cms", "verify_cms", "inspect_cms", "amend_cms", "create_timestamp_request", "inspect_timestamp", "verify_timestamp", "inspect_private_key", "inspect_pkcs12", "open_pkcs12", "describe_engine", "explain_code", "draft_governance_issue"],
+      "exercises": ["convert_pem", "resolve_oid", "compute_fingerprint", "decode_asn1", "encode_asn1", "inspect_certificate", "create_certificate", "encode_x509_structure", "decode_extension", "check_certificate_name", "check_certificate_purpose", "inspect_csr", "create_csr", "inspect_attribute_certificate", "verify_attribute_certificate_signature", "verify_certificate_chain", "build_certificate_path", "validate_certificate_path", "inspect_crl", "check_crl_revocation", "create_ocsp_request", "inspect_ocsp_request", "inspect_ocsp_response", "check_ocsp_status", "sign_cms", "verify_cms", "inspect_cms", "amend_cms", "create_timestamp_request", "inspect_timestamp_request", "inspect_timestamp", "verify_timestamp", "inspect_private_key", "inspect_pkcs12", "open_pkcs12", "describe_engine", "explain_code", "draft_governance_issue"],
       "output": "one card per tool: prompt, tools/call payload, result"
     }
   ]

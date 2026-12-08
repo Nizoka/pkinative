@@ -1,6 +1,6 @@
 {
   "$comment": "Single source of truth for every version, milestone, contract and count quoted in the pkinative documentation. scripts/verify-docs.ts holds package.json, CITATION.cff, CHANGELOG.md and the prose to it; update this file, not the prose. verifiedOn is the date of the last documentation audit.",
-  "verifiedOn": "2026-11-24",
+  "verifiedOn": "2026-12-08",
   "packages": {
     "pkinative": {
       "version": "1.1.0",
@@ -13,42 +13,42 @@
       "npm": "published from 1.0.0 by publish.yml, with npm provenance; no version below 1.0.0 was tagged or released"
     },
     "pkinative-cli": {
-      "$comment": "The command-line companion, a separate repository. Every count here is read from its source at the tag (src/commands/registry.ts, docs/data/errors.json, the capability manifest `pkinative schema manifest`, snapshotted in docs/data/cli-surface.json); satellite-counts holds the prose to counts, cli-surface-parity holds the guide and the builder to the snapshot. counts.invocations is every runnable command line: 47 subcommands plus the 6 commands that take none. npm run satellites:sync -- --apply writes version, released, pin, counts and the inventories from the CLI itself: never edit them by hand.",
-      "version": "1.0.0",
-      "released": "2026-10-08",
+      "$comment": "The command-line companion, a separate repository. Every count here is read from its source at the tag (src/commands/registry.ts, docs/data/errors.json, the capability manifest `pkinative schema manifest`, snapshotted in docs/data/cli-surface.json); satellite-counts holds the prose to counts, cli-surface-parity holds the guide and the builder to the snapshot. counts.invocations is every runnable command line: 51 subcommands plus the 6 commands that take none. npm run satellites:sync -- --apply writes version, released, pin, counts and the inventories from the CLI itself: never edit them by hand.",
+      "version": "1.1.0",
+      "released": "2026-11-29",
       "repo": "https://github.com/Nizoka/pkinative-cli",
       "npmPackage": "https://www.npmjs.com/package/pkinative-cli",
       "status": "published",
       "binary": "pkinative",
       "install": "npm install --global pkinative-cli",
       "pinField": "dependencies",
-      "pin": "^1.0.0",
+      "pin": "^1.1.0",
       "runtimeDependencies": ["pkinative"],
       "engine": {
-        "node": "^22.22.2 || ^24.14.1 || >=25.8.2"
+        "node": "^22.22.2 || ^24.14.1 || ^25.8.2 || >=26.0.0"
       },
       "counts": {
-        "commands": 18,
-        "invocations": 53,
+        "commands": 19,
+        "invocations": 57,
         "errorClasses": 13,
         "schemaSubjects": 12
       },
       "commandGroups": {
         "Encodings": ["pem", "oid", "fingerprint", "asn1"],
-        "Certificates": ["cert", "csr"],
+        "Certificates": ["cert", "csr", "acert"],
         "Paths & revocation": ["chain", "crl", "ocsp"],
         "Signatures & time-stamps": ["cms", "tsp"],
         "Keys": ["key", "p12"],
         "Meta": ["doctor", "limits", "explain", "schema", "completion"]
       },
       "completionShells": ["bash", "zsh", "fish", "powershell"],
-      "envVars": ["PKINATIVE_JSON", "PKINATIVE_QUIET", "PKINATIVE_PASSWORD", "PKINATIVE_DEBUG"],
+      "envVars": ["PKINATIVE_JSON", "PKINATIVE_QUIET", "PKINATIVE_DEBUG", "PKINATIVE_PASSWORD"],
       "exitCodes": [0, 1, 2, 130, 143]
     },
     "pkinative-mcp": {
-      "$comment": "The Model Context Protocol server, a separate repository. Tools in tools/list order (src/tools/_registry.ts), each with its annotation class: readOnly 23, writes a deterministic artefact 6, produces a non-idempotent artefact 5, all openWorldHint false. satellite-counts holds the prose to counts; mcp-surface-parity holds the MCP guide and explorer to tools, prompts, envVars and resourceTemplates. counts.wrapperCodes is the server's own error codes (src/wrapper-codes.ts); pkinative's PKI_* codes, reasons and diagnostics pass through verbatim. npm run satellites:sync -- --apply writes version, released, pin, counts and the inventories from the server's own files: never edit them by hand.",
-      "version": "1.0.0",
-      "released": "2026-10-17",
+      "$comment": "The Model Context Protocol server, a separate repository. Tools in tools/list order (src/tools/_registry.ts), each with its annotation class: readOnly 27, writes a deterministic artefact 6, produces a non-idempotent artefact 5, all openWorldHint false. satellite-counts holds the prose to counts; mcp-surface-parity holds the MCP guide and explorer to tools, prompts, envVars and resourceTemplates. counts.wrapperCodes is the server's own error codes (src/wrapper-codes.ts); pkinative's PKI_* codes, reasons and diagnostics pass through verbatim. npm run satellites:sync -- --apply writes version, released, pin, counts and the inventories from the server's own files: never edit them by hand.",
+      "version": "1.1.0",
+      "released": "2026-12-05",
       "repo": "https://github.com/Nizoka/pkinative-mcp",
       "npmPackage": "https://www.npmjs.com/package/pkinative-mcp",
       "status": "published",
@@ -56,34 +56,34 @@
       "install": "npx -y pkinative-mcp",
       "registryName": "io.github.Nizoka/pkinative-mcp",
       "pinField": "dependencies",
-      "pin": "^1.0.0",
+      "pin": "^1.1.0",
       "runtimeDependencies": ["pkinative", "@modelcontextprotocol/server", "zod"],
       "engine": {
-        "node": ">=22"
+        "node": "^22.22.2 || ^24.14.1 || ^25.8.2 || >=26.0.0"
       },
       "counts": {
-        "tools": 34,
+        "tools": 38,
         "prompts": 7,
         "wrapperCodes": 21
       },
       "tools": [
         "convert_pem", "resolve_oid", "compute_fingerprint", "decode_asn1", "encode_asn1",
-        "inspect_certificate", "create_certificate", "encode_x509_structure", "decode_extension", "check_certificate_name", "check_certificate_purpose", "inspect_csr", "create_csr",
-        "verify_certificate_chain", "build_certificate_path", "validate_certificate_path", "inspect_crl", "check_crl_revocation", "create_ocsp_request", "inspect_ocsp_response", "check_ocsp_status",
-        "sign_cms", "verify_cms", "inspect_cms", "amend_cms", "create_timestamp_request", "inspect_timestamp", "verify_timestamp",
+        "inspect_certificate", "create_certificate", "encode_x509_structure", "decode_extension", "check_certificate_name", "check_certificate_purpose", "inspect_csr", "create_csr", "inspect_attribute_certificate", "verify_attribute_certificate_signature",
+        "verify_certificate_chain", "build_certificate_path", "validate_certificate_path", "inspect_crl", "check_crl_revocation", "create_ocsp_request", "inspect_ocsp_request", "inspect_ocsp_response", "check_ocsp_status",
+        "sign_cms", "verify_cms", "inspect_cms", "amend_cms", "create_timestamp_request", "inspect_timestamp_request", "inspect_timestamp", "verify_timestamp",
         "inspect_private_key", "inspect_pkcs12", "open_pkcs12",
         "describe_engine", "explain_code", "draft_governance_issue"
       ],
       "toolGroups": {
         "Encodings": 5,
-        "Certificates and requests": 8,
-        "Paths, CRLs and OCSP": 8,
-        "CMS and time-stamps": 7,
+        "Certificates and requests": 10,
+        "Paths, CRLs and OCSP": 9,
+        "CMS and time-stamps": 8,
         "Keys": 3,
         "Meta": 3
       },
       "toolAnnotations": {
-        "readOnly": 23,
+        "readOnly": 27,
         "writes": ["amend_cms", "convert_pem", "draft_governance_issue", "encode_asn1", "encode_x509_structure", "open_pkcs12"],
         "produces": ["create_certificate", "create_csr", "create_ocsp_request", "create_timestamp_request", "sign_cms"]
       },

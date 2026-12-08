@@ -14,8 +14,11 @@
 
    ── Where the checks come from ───────────────────────────────
    Every check below that says "exit 2" mirrors a usageError() call in
-   the pkinative-cli 1.0.0 sources, and names it (file:line) on the
-   page. The handful of constant lists (key types, extension kinds,
+   the pkinative-cli sources, and names it (file:line) on the page:
+   the line numbers are those of the first release
+   (since pkinative-cli 1.0.0). The form itself is that of
+   pkinative-cli 1.1.0, read from cli-surface.json. The handful of
+   constant lists (key types, extension kinds,
    cert encode structures, schema subjects, shells) are the CLI's own
    arrays, cited where they are declared. Refusals that depend on the
    bytes of a file — an RSA key without --rsa-scheme, an encrypted key
@@ -759,9 +762,11 @@ function update() {
 /**
  * `sample` names the script under samples/ in the pkinative-cli
  * repository the preset reproduces; the fixture directory prefixes
- * ("$F"/, "$O"/) are dropped. Two presets have no sample script:
- * the samples cover every invocation but `doctor`, and `schema
- * manifest` comes from the CLI guide.
+ * ("$F"/, "$O"/) are dropped. A preset with an empty `sample`
+ * reproduces no script: `doctor` and `schema manifest` come from the
+ * CLI guide, and the four marked `surface` — the invocations
+ * pkinative-cli 1.1.0 added — are written from cli-surface.json alone,
+ * with its flags and placeholder file names.
  */
 const PRESETS = [
     { id: 'cert-inspect', label: 'cert inspect · read a certificate', sample: 'cert/cert-inspect', key: 'cert inspect', operands: ['leaf.crt.pem'] },
@@ -770,12 +775,16 @@ const PRESETS = [
     { id: 'chain-verify-revoked', label: 'chain verify · a revoked leaf, quietly', sample: 'chain/chain-verify-revoked', key: 'chain verify', operands: ['revoked.crt.pem'], flags: { untrusted: ['inter.crt.pem'], trust: ['root.crt.pem'], crl: ['inter.crl.pem'], at: '2027-01-01T00:00:00Z' }, globals: { quiet: true } },
     { id: 'crl-check', label: 'crl check · one certificate against a CRL', sample: 'crl/crl-check', key: 'crl check', operands: ['inter.crl.der'], flags: { cert: 'leaf.crt.pem', issuer: 'inter.crt.pem', at: '2027-01-01T00:00:00Z' } },
     { id: 'ocsp-request', label: 'ocsp request · write a request to send yourself', sample: 'ocsp/ocsp-request', key: 'ocsp request', flags: { cert: 'leaf.crt.pem', issuer: 'inter.crt.pem', output: 'ocsp-req.der' } },
+    { id: 'ocsp-inspect-request', label: 'ocsp inspect-request · read an OCSP request back (new in 1.1.0)', sample: '', surface: true, key: 'ocsp inspect-request', operands: ['ocsp-req.der'] },
     { id: 'ocsp-check', label: 'ocsp check · judge a response', sample: 'ocsp/ocsp-check', key: 'ocsp check', operands: ['revoked.ocsp.der'], flags: { cert: 'revoked.crt.pem', issuer: 'inter.crt.pem', at: '2027-01-01T00:00:00Z' }, globals: { quiet: true } },
     { id: 'cms-sign', label: 'cms sign · detached Ed25519 signature', sample: 'cms/cms-sign', key: 'cms sign', flags: { content: 'content.txt', cert: 'ca.pem', key: 'ed25519.key.pem', detached: true, 'signing-time': '2027-01-01T00:00:00Z', output: 'content.p7s' } },
     { id: 'cms-verify', label: 'cms verify · verdict as a JSON summary', sample: 'cms/cms-verify', key: 'cms verify', operands: ['attached.p7s'], flags: { trust: ['root.crt.pem'], at: '2027-01-01T00:00:00Z' }, globals: { json: true, summary: true } },
     { id: 'tsp-request', label: 'tsp request · a time-stamp request with a nonce', sample: 'tsp/tsp-request', key: 'tsp request', flags: { data: 'content.txt', nonce: '42', output: 'req.tsq' } },
+    { id: 'tsp-inspect-request', label: 'tsp inspect-request · read a time-stamp request back (new in 1.1.0)', sample: '', surface: true, key: 'tsp inspect-request', operands: ['req.tsq'] },
     { id: 'tsp-verify', label: 'tsp verify · response, request and data', sample: 'tsp/tsp-verify', key: 'tsp verify', flags: { response: 'content.tsr', request: 'content.tsq', data: 'content.txt', trust: ['root.crt.pem'], at: '2027-01-01T00:00:00Z' }, globals: { quiet: true } },
     { id: 'csr-create', label: 'csr create · a request from a JSON spec', sample: 'csr/csr-create', key: 'csr create', flags: { spec: 'csr.json', key: 'leaf.key.pem', encoding: 'der', output: 'req.der' } },
+    { id: 'acert-inspect', label: 'acert inspect · read an attribute certificate (new in 1.1.0)', sample: '', surface: true, key: 'acert inspect', operands: ['role.ac.pem'] },
+    { id: 'acert-verify-signature', label: 'acert verify-signature · one signature, against the AC issuer (new in 1.1.0)', sample: '', surface: true, key: 'acert verify-signature', operands: ['role.ac.pem'], flags: { issuer: 'ac-issuer.crt.pem' } },
     { id: 'p12-open', label: 'p12 open · with --password-file', sample: 'p12/p12-open', key: 'p12 open', operands: ['partner.p12'], flags: { 'certs-out': 'partner-chain.pem' }, globals: { json: true, summary: true }, password: { source: 'file', file: 'p12.pass' } },
     { id: 'key-check', label: 'key check · an encrypted key, password from the environment', sample: 'key/key-check', key: 'key check', operands: ['leaf.key.enc.pem'], flags: { 'key-type': 'ec-p256' }, globals: { json: true }, password: { source: 'env', file: '' } },
     { id: 'fingerprint-key-id', label: 'fingerprint · RFC 5280 key identifier', sample: 'fingerprint/fingerprint-key-id', key: 'fingerprint', operands: ['leaf.pub.pem'], flags: { 'key-id': true } },
@@ -808,7 +817,9 @@ function applyPreset(id) {
     renderAll();
     status('info', preset.sample
         ? `Preset from the pkinative-cli sample samples/${preset.sample}.sh (fixture paths shortened).`
-        : 'Preset from the CLI reference guide; the CLI ships no sample script for it.');
+        : preset.surface
+            ? 'Preset written from the command surface (cli-surface.json); the file names are placeholders.'
+            : 'Preset from the CLI reference guide; the CLI ships no sample script for it.');
     return true;
 }
 

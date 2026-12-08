@@ -1,8 +1,8 @@
 # pkinative-cli — Command-line reference
 
-> **pkinative-cli 1.0.0 puts the whole pkinative engine on the command line: 18 commands, offline, with a stable `--json` contract for scripts, CI and AI agents.** It pins pkinative ^1.0.0, its only runtime dependency.
+> **pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable `--json` contract for scripts, CI and AI agents.** It pins pkinative ^1.1.0, its only runtime dependency.
 
-[pkinative-cli](https://github.com/Nizoka/pkinative-cli) is a thin, strict front end over pkinative. Every PKI decision — parsing, path validation, revocation, signature verification, CMS, timestamps, key import — is the engine's; the CLI adds what a library deliberately does not do: it reads files and stdin, tells PEM from DER, bounds every read, turns options into flags, writes artefacts safely, renders reports, and maps every failure to one of 13 stable error classes while carrying the engine's `PKI_*` code verbatim. Its 18 commands reach every runtime export of the engine release it was built on, 1.0.0 (117: 104 functions, the 7 classes of the `PkiError` family, 6 constants), and a test in the CLI repository proves it.
+[pkinative-cli](https://github.com/Nizoka/pkinative-cli) is a thin, strict front end over pkinative. Every PKI decision — parsing, path validation, revocation, signature verification, CMS, timestamps, key import — is the engine's; the CLI adds what a library deliberately does not do: it reads files and stdin, tells PEM from DER, bounds every read, turns options into flags, writes artefacts safely, renders reports, and maps every failure to one of 13 stable error classes while carrying the engine's `PKI_*` code verbatim. Its 19 commands reach every runtime export of the engine release it was built on, 1.1.0 (121: 108 functions, the 7 classes of the `PkiError` family, 6 constants), and a test in the CLI repository proves it.
 
 | Command | Subcommands | Engine API behind it |
 |---|---|---|
@@ -12,11 +12,12 @@
 | `asn1` | `decode`, `encode` | `decodeAsn1`, `decodeAsn1Sequence`, the eleven `read*` readers, `encodeAsn1Node`; the `encode*` builders (`encodeSequence`, `encodeInteger`, `encodeTime`, …) |
 | `cert` | `inspect`, `create`, `encode`, `decode-extension`, `verify-signature`, `check-name`, `match-name`, `check-purpose` | `parseCertificate`, `getExtension`, `formatDistinguishedName`; `createCertificate`; the X.509 encoders (`encodeDistinguishedName`, `encodeSubjectAltName`, `encodeSignatureAlgorithm`, …); `decodeExtensionValue`; `verifyCertificateSignature`, `verifySelfSignature`; `checkServerName`; `matchDnsName`; `checkExtendedKeyUsage` |
 | `csr` | `inspect`, `create`, `verify` | `parseCertificationRequest`, `createCertificationRequest`, `verifyCertificationRequest` |
+| `acert` | `inspect`, `verify-signature` | `parseAttributeCertificate`, `verifyAttributeCertificateSignature` |
 | `chain` | `verify`, `build`, `validate` | `verifyCertificateChain`; `buildCertificatePath`; `validateCertificatePath`, with `verifyCertificateSignature` on each link |
 | `crl` | `inspect`, `find`, `verify-signature`, `check` | `parseCertificateList`, `findRevocation`, `verifyCrlSignature`, `checkRevocation` |
-| `ocsp` | `request`, `cert-id`, `inspect`, `verify-signature`, `check` | `createOcspRequest`, `encodeOcspCertId`, `parseOcspResponse`, `verifyOcspSignature`, `checkOcspStatus` |
+| `ocsp` | `request`, `cert-id`, `inspect`, `inspect-request`, `verify-signature`, `check` | `createOcspRequest`, `encodeOcspCertId`, `parseOcspResponse`, `parseOcspRequest`, `verifyOcspSignature`, `checkOcspStatus` |
 | `cms` | `sign`, `verify`, `inspect`, `verify-signer`, `add-attribute`, `add-timestamp` | `createSignedData`, `verifySignedData`, `parseSignedData`, `verifySignerInfoSignature`, `addUnsignedAttribute`; `addTimeStampToken` after `verifyTimeStampToken` |
-| `tsp` | `request`, `inspect`, `verify` | `createTimeStampRequest`; `parseTimeStampResponse`, `parseTimeStampToken`, `parseTstInfo`; `verifyTimeStampToken` |
+| `tsp` | `request`, `inspect`, `inspect-request`, `verify` | `createTimeStampRequest`; `parseTimeStampResponse`, `parseTimeStampToken`, `parseTstInfo`; `parseTimeStampRequest`; `verifyTimeStampToken` |
 | `key` | `inspect`, `check` | `parsePrivateKeyInfo`, `parseEncryptedPrivateKeyInfo`; `importPrivateKey`, `decryptPrivateKey` |
 | `p12` | `inspect`, `verify-mac`, `bags`, `open` | `parsePkcs12`, `verifyPkcs12Mac`, `openSafeContents`, `openPkcs12` |
 | `doctor` | — | `canVerify`, `canSign`, `canDecrypt`, plus the Node.js and engine version checks |
@@ -25,7 +26,7 @@
 | `schema` | — | — (the CLI's own JSON Schemas, draft 2020-12, and its capability manifest) |
 | `completion` | — | — (generated from the same command registry as `--help`) |
 
-That is 53 invocations: 47 subcommands and the 6 commands that take none. The CLI repository's knowledge base maps every engine export to the invocations that reach it.
+That is 57 invocations: 51 subcommands and the 6 commands that take none. The CLI repository's knowledge base maps every engine export to the invocations that reach it.
 
 ## Installation
 
@@ -34,13 +35,13 @@ npm install --global pkinative-cli
 pkinative doctor
 ```
 
-The binary is `pkinative`. It runs on Node.js `^22.22.2 || ^24.14.1 || >=25.8.2` — the first releases that fix CVE-2026-21713, a variable-time PKCS#12 MAC comparison in Web Crypto — and `pkinative doctor` checks that floor. The package has exactly one runtime dependency, pkinative ^1.0.0, imported through one module and never inlined into the CLI's own CommonJS binary. It declares Node.js only; its CI also smoke-runs the built CLI under Deno and Bun, as information rather than a promise.
+The binary is `pkinative`. It runs on Node.js `^22.22.2 || ^24.14.1 || ^25.8.2 || >=26.0.0` — the first releases that fix CVE-2026-21713, a variable-time PKCS#12 MAC comparison in Web Crypto — and `pkinative doctor` checks that floor. The package has exactly one runtime dependency, pkinative ^1.1.0, imported through one module and never inlined into the CLI's own CommonJS binary. It declares Node.js only; its CI also smoke-runs the built CLI under Deno and Bun, as information rather than a promise.
 
-Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release. To check what you installed:
+Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release, whose six files are the tarball, `SHA256SUMS`, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:
 
 ```bash
-npm pack pkinative-cli@1.0.0
-gh attestation verify pkinative-cli-1.0.0.tgz --repo Nizoka/pkinative-cli
+npm pack pkinative-cli@1.1.0
+gh attestation verify pkinative-cli-1.1.0.tgz --repo Nizoka/pkinative-cli
 ```
 
 ## When to use the CLI
@@ -85,7 +86,7 @@ The CLI is built to be driven by programs — CI steps, scripts, AI agents — w
 - **stderr is the channel.** Notes and diagnostics go there, and under `--json` (or `PKINATIVE_JSON=1`) exactly one JSON envelope, as the last line.
 - **`--json` is agent mode.** Report commands print compact JSON on stdout (the engine's result in pkinative's wire form) and the envelope on stderr. `--format text|json` on a report command overrides the default; `--format json` without `--json` prints indented JSON.
 - **A negative verdict prints its full report on stdout and exits 1 with an envelope** (`chain verify`, `cms verify`, `ocsp check`, …): read both.
-- **`--help` is text for people** whatever `--json` says; `--version --json` prints one object on stdout, `{"name":"pkinative-cli","version":"1.0.0","pkinative":"1.0.0"}`. Neither writes an envelope.
+- **`--help` is text for people** whatever `--json` says; `--version --json` prints one object on stdout, `{"name":"pkinative-cli","version":"1.1.0","pkinative":"1.1.0"}`. Neither writes an envelope.
 
 | Exit | Meaning |
 |---|---|
@@ -94,7 +95,7 @@ The CLI is built to be driven by programs — CI steps, scripts, AI agents — w
 | `2` | Usage error (`E_USAGE`) |
 | `130` / `143` | Interrupted by SIGINT / SIGTERM; the file being written is removed, finished outputs stay |
 
-A status envelope and two error envelopes, as an agent sees them (output of the 1.0.0 binary on the CLI's own test fixtures):
+A status envelope and two error envelopes, as an agent sees them (output of the 1.1.0 binary on the CLI's own test fixtures):
 
 ```json
 {"ok":true,"command":"chain verify","valid":true,"pathLength":3,"signaturesChecked":true,"diagnostics":[]}
@@ -116,9 +117,9 @@ A status envelope and two error envelopes, as an agent sees them (output of the 
 
 Command-specific success fields — `valid`, `pathLength`, `signaturesChecked`, `output`, `bytes` (the DER length of an artefact), `encoding`, `nonce`, `count`, `dryRun`, … — are listed per invocation by `pkinative schema manifest`. Without `--json`, a failure prints `error E_<CLASS> (PKI_<CODE>): <message>` on stderr, then a `remedy: …` line when there is one.
 
-**JSON reports use pkinative's wire form:** `bigint` becomes a decimal string, `Uint8Array` lowercase hex, `epochMilliseconds` stays a number, absent optional members are omitted and member names are unchanged. The CLI adds nothing to an engine result except where it is a CLI view: `key` and `p12` reports are allow-list views that never carry key bytes, and command-level wrappers (`{ blocks }`, `{ oids }`, `{ valid, reasons }`) are documented per command.
+**JSON reports use pkinative's wire form:** `bigint` becomes a decimal string, `Uint8Array` lowercase hex, `epochMilliseconds` stays a number, absent optional members are omitted and member names are unchanged. The CLI adds nothing to an engine result except where it is a CLI view: `key` and `p12` reports are allow-list views that never carry key bytes, and command-level wrappers (`{ blocks }`, `{ oids }`, `{ valid, reasons }`) are documented per command. A report's `kind` may be a post-quantum value: one of the three ML-DSA ones, of the twelve SLH-DSA sets or of the three ML-KEM sizes.
 
-**Token economy.** `--summary` prints the command's minimal JSON shape (codes instead of full reasons, names instead of objects); `--fields a,b.c` keeps only these dot-paths, a segment on an array mapping over it; an unknown path is omitted, except under an array, where each element it matches nothing in becomes `null`; `--pretty` indents; `--quiet` silences text notes and diagnostics on stderr, while the envelope still carries the diagnostics.
+**Token economy.** `--summary` prints the command's minimal JSON shape (codes instead of full reasons, names instead of objects); `--fields a,b.c` keeps only these dot-paths, a segment on an array mapping over it; an unknown path is omitted, and so is an array path no element has, while an element that lacks a path its neighbours have becomes `null`; `--pretty` indents; `--quiet` silences text notes and diagnostics on stderr, while the envelope still carries the diagnostics.
 
 **Inputs.** A PKI input is a path, `-` for stdin, or stdin when the path is absent — refused on an interactive terminal. It is PEM when its first non-blank bytes are `-----BEGIN `, DER otherwise. Where one object is expected, a PEM file with several matching blocks is refused (`E_INPUT`) rather than reduced to its first block; `pem decode --index` extracts one. The repeatable inputs (`--trust`, `--untrusted`, `--chain`, `--crl`, `--ocsp`) accept PEM bundles. Time is `--at <ISO 8601 | epoch ms | now>`, UTC unless zoned: pin it for reproducible verdicts.
 
@@ -131,7 +132,7 @@ Command-specific success fields — `valid`, `pathLength`, `signaturesChecked`, 
 | Subject | Kind | Prints |
 |---|---|---|
 | `manifest` | document | Commands, flags, operands, exit codes, error classes, the wire form, each invocation's outputs and envelope status fields |
-| `errors` | document | The `E_*` classes and the 57 `PKI_*` → `E_*` mappings with their remedies |
+| `errors` | document | The `E_*` classes and the 58 `PKI_*` → `E_*` mappings with their remedies |
 | `limits` | document | The 22 bounds: flag, kind, effective value |
 | `status` | schema | The `--json` success envelope |
 | `error` | schema | The `--json` failure envelope |
@@ -177,13 +178,13 @@ Usage errors are `E_USAGE`, exit 2, and they are detected before anything is wri
 
 ## Error classes, codes and remedies
 
-Every failure is one of 13 classes. The engine's frozen error codes map to them by a fixed table — typed against the engine's code union, so an engine release that added a code would fail the CLI's type-check rather than leak as `E_RUNTIME`; the table of pkinative-cli 1.0.0 holds the codes it was built against, so not the one this engine release adds, which is raised only when an attribute certificate is read and which that CLI never does — and the engine's code always rides along, verbatim, in `error.pkiCode`.
+Every failure is one of 13 classes. The engine's frozen error codes map to them by a fixed table — typed against the engine's code union, so an engine release that added a code would fail the CLI's type-check rather than leak as `E_RUNTIME`; the table of pkinative-cli 1.1.0 holds the 58 codes it was built against — and the engine's code always rides along, verbatim, in `error.pkiCode`.
 
 | Class | Exit | `PKI_*` codes mapped to it | When |
 |---|---|---|---|
 | `E_USAGE` | 2 | `PKI_INVALID_OPTION`, `PKI_API_MISUSE`, `PKI_LIMIT_INVALID` | A missing, unknown or invalid flag, argument or option value |
 | `E_INPUT` | 1 | `PKI_INVALID_INPUT`, `PKI_ASN1_VALUE_OUT_OF_RANGE`, `PKI_PEM_LABEL_INVALID`, `PKI_PEM_UNEXPECTED_LABEL`, `PKI_CMS_CONTENT_TYPE_UNEXPECTED` | A spec, label or value is unacceptable; a key does not belong to its certificate |
-| `E_PARSE` | 1 | the other 35: every remaining `PKI_ASN1_*`, `PKI_OID_INVALID`, `PKI_PEM_NO_BLOCK`, `PKI_PEM_LABEL_MISMATCH`, `PKI_PEM_UNTERMINATED`, `PKI_PEM_BASE64_INVALID`, the ten `PKI_X509_*`, `PKI_CMS_STRUCTURE_INVALID`, `PKI_KEY_STRUCTURE_INVALID` | The bytes are not the DER, PEM or JSON they claim to be |
+| `E_PARSE` | 1 | the other 36: every remaining `PKI_ASN1_*`, `PKI_OID_INVALID`, `PKI_PEM_NO_BLOCK`, `PKI_PEM_LABEL_MISMATCH`, `PKI_PEM_UNTERMINATED`, `PKI_PEM_BASE64_INVALID`, the eleven `PKI_X509_*`, `PKI_CMS_STRUCTURE_INVALID`, `PKI_KEY_STRUCTURE_INVALID` | The bytes are not the DER, PEM or JSON they claim to be |
 | `E_IO` | 1 | — | A filesystem failure, including a refused overwrite (`remedy: --overwrite`) |
 | `E_SECURITY` | 1 | `PKI_CRYPTO_ALGORITHM_REFUSED`, `PKI_KEY_ENCRYPTION_UNSUPPORTED`, `PKI_KEY_MAC_UNSUPPORTED` | A policy refusal: SHA-1, a legacy PKCS#12 cipher or MAC, a PBES1 key |
 | `E_LIMIT` | 1 | `PKI_LIMIT_EXCEEDED` | A bound was exceeded: one of the 22 pkinative limits, or `--max-content-size` |
@@ -195,7 +196,7 @@ Every failure is one of 13 classes. The engine's frozen error codes map to them 
 | `E_CHECK_FAILED` | 1 | `PKI_STRICT_DIAGNOSTIC` | A check returned reasons (revocation, OCSP, name, purpose), or `--strict` escalated a warning |
 | `E_RUNTIME` | 1 | `PKI_INTERNAL` | Anything else; the CLI's seeded fuzz suite holds that no input reaches it |
 
-`E_IO`, `E_NOT_FOUND` and `E_VERIFY_FAILED` carry no engine code: they are the CLI's own (a filesystem error, a missing item, a negative verdict whose reasons are in `error.reasons`). `pkinative schema errors` prints the whole 57 → 13 table.
+`E_IO`, `E_NOT_FOUND` and `E_VERIFY_FAILED` carry no engine code: they are the CLI's own (a filesystem error, a missing item, a negative verdict whose reasons are in `error.reasons`). `pkinative schema errors` prints the whole 58 → 13 table.
 
 **Remedies.** The engine's messages name library options that do not exist on a command line, so the envelope adds `remedy` — the flag or command that lifts the refusal. A code absent from this table has no flag-level remedy: the input itself must change. A few call sites give a remedy of their own where the right advice depends on what was being read (`cert decode-extension`, a legacy-encrypted PKCS#8 `--key`), and a limit the CLI enforces before the engine runs names its own flag.
 
@@ -226,7 +227,7 @@ pkinative explain --list --kind reason
 
 ## Command reference
 
-Eighteen commands in six groups: Encodings (`pem`, `oid`, `fingerprint`, `asn1`), Certificates (`cert`, `csr`), Paths & revocation (`chain`, `crl`, `ocsp`), Signatures & time-stamps (`cms`, `tsp`), Keys (`key`, `p12`) and Meta (`doctor`, `limits`, `explain`, `schema`, `completion`). Every invocation also accepts the [global options](#global-options); the tables below list each subcommand's own flags, and `pkinative <command> --help` prints the same reference. A flag marked *(repeatable)* may be given several times; `<file>` may be `-` for stdin.
+Nineteen commands in six groups: Encodings (`pem`, `oid`, `fingerprint`, `asn1`), Certificates (`cert`, `csr`, `acert`), Paths & revocation (`chain`, `crl`, `ocsp`), Signatures & time-stamps (`cms`, `tsp`), Keys (`key`, `p12`) and Meta (`doctor`, `limits`, `explain`, `schema`, `completion`). Every invocation also accepts the [global options](#global-options); the tables below list each subcommand's own flags, and `pkinative <command> --help` prints the same reference. A flag marked *(repeatable)* may be given several times; `<file>` may be `-` for stdin.
 
 ### Encodings
 
@@ -419,7 +420,7 @@ The new certificate is verified against `--issuer` (or itself) before it is writ
 | `--key <file>` | PKCS#8 private key, plain or PBES2-encrypted |
 | `--p12 <file>` | PKCS#12 file holding one key (PBES2 and PBMAC1) |
 | `--key-type <type>` | Type of an encrypted key when no certificate or public key tells it: `ec-p256`, `ec-p384`, `ec-p521`, `ed25519`, `ed448`, `rsa`, `rsa-pss` |
-| `--hash SHA-256\|SHA-384\|SHA-512` | Digest (default: the curve's, or `SHA-256`; `SHA-1` only with `--allow-sha1`) |
+| `--hash SHA-1\|SHA-256\|SHA-384\|SHA-512` | Digest (default: the curve's, or `SHA-256`; `SHA-1` only with `--allow-sha1`) |
 | `--rsa-scheme pkcs1\|pss` | Required for an RSA key: there is no default |
 | `--salt-length <n>` | RSA-PSS salt length (default: the hash length) |
 | `--password-file <file>` | Key or PKCS#12 password: the first line of the file |
@@ -440,6 +441,20 @@ pkinative csr verify [<file>]
 | `inspect` | `--input`, `-i <file>` (the request, PEM or DER; default the operand); `--raw-extensions` (keep requested extensions undecoded); `--format`, `-f text\|json` |
 | `create` | `--spec <file>` (`{ "subject": {...}, "extensions": {...} }`, `pkinative schema csr-spec`; `-` = stdin); `--public-key <file>` (the key to certify; default derived from an unencrypted `--key`); the signing flags; `--output`, `-o <file>`; `--encoding pem\|der\|hex` (default `pem`). The proof of possession is verified before the request is written |
 | `verify` | `--input`, `-i <file>`; `--format`, `-f`. Exit 1 (`E_VERIFY_FAILED`) when the self-signature does not verify |
+
+#### `pkinative acert`
+
+RFC 5755 attribute certificates. `inspect` decodes one — holder, issuer, validity, the six attributes of §4.4 and the extensions only an attribute certificate carries — with the profile concerns of §4.2–§4.4 as diagnostics; `verify-signature` checks its signature against the AC issuer's certificate. That check says only that the issuer's key signed it: RFC 5755 §5 validation — the issuer's path, the holder binding, targeting, revocation — is not computed by the engine and stays the caller's composition.
+
+```bash
+pkinative acert inspect [<file>]
+pkinative acert verify-signature [<file>] --issuer <file>
+```
+
+| Subcommand | Flags |
+|---|---|
+| `inspect` | `--input`, `-i <file>` (the attribute certificate, PEM or DER; default the operand); `--format`, `-f text\|json` |
+| `verify-signature` | `--input`, `-i`; `--issuer <file>` (required: the AC issuer's public-key certificate; without it, `E_USAGE`, exit 2); `--allow-algorithm-mismatch` (do not require the outer and inner signature algorithms to be equal); `--format`, `-f`. Exit 1 (`E_VERIFY_FAILED`) when the signature does not verify |
 
 ### Paths & revocation
 
@@ -473,7 +488,7 @@ pkinative chain validate --path <leaf> --path <ca>... --trust <roots>
 | `--no-signatures` | | | ✓ | Skip the link signatures: a structural verdict, headed as such |
 | `--format`, `-f text\|json` | ✓ | ✓ | ✓ | Report format |
 
-The `chain` envelopes carry `valid`, `pathLength` and `signaturesChecked`; `verify --summary` prints `valid`, the reason codes, the path's subjects, `explored` and `signatureVerifications`.
+The `chain` envelopes carry `valid`, `pathLength` and `signaturesChecked`; `verify --summary` prints `valid`, the reason codes, the path's subjects, `explored` and `signatureVerifications`. On a host without ML-DSA, an ML-DSA signature is not checked: `chain verify` answers `E_VERIFY_FAILED` with the reason `PKI_REASON_SIGNATURE_NOT_CHECKED`, while `chain validate` and `verify-signature` answer `E_UNSUPPORTED` with `PKI_CRYPTO_KEY_UNSUPPORTED`.
 
 #### `pkinative crl`
 
@@ -501,6 +516,7 @@ RFC 6960, offline: the CLI writes the request and judges the response; sending t
 pkinative ocsp request --cert <file> --issuer <ca> [--hash SHA-1|SHA-256] [--nonce <hex>|random] [-o req.der]
 pkinative ocsp cert-id --cert <file> --issuer <ca> [--hash SHA-1|SHA-256]
 pkinative ocsp inspect [<response>]
+pkinative ocsp inspect-request [<request>]
 pkinative ocsp verify-signature [<response>] [--responder <cert>]
 pkinative ocsp check [<response>] --cert <file> --issuer <ca> [--responder <cert>] [--nonce <hex>] [--at <instant>]
 ```
@@ -510,6 +526,7 @@ pkinative ocsp check [<response>] --cert <file> --issuer <ca> [--responder <cert
 | `request` | `--cert <file>` (or the operand); `--issuer <file>` (required); `--hash SHA-1\|SHA-256` (CertID hash, default `SHA-1`, as responders expect); `--nonce <hex>\|random` (an RFC 8954 nonce of 1 to 32 octets, printed in the status); `--output`, `-o <file>`; `--encoding pem\|der\|hex` (default `der`); `--label <LABEL>` |
 | `cert-id` | `--cert <file>` (or the operand); `--issuer <file>`; `--hash SHA-1\|SHA-256`; `--output`, `-o`; `--encoding` (default `hex`); `--label` |
 | `inspect` | `--input`, `-i <file>` (the response, DER or PEM; default the operand); `--format`, `-f text\|json` |
+| `inspect-request` | `--input`, `-i <file>` (the request; default the operand); `--format`, `-f text\|json`. Decodes an OCSP request — each CertID, the requestor, the extensions, the nonce; the signature of a signed request is shown, not verified |
 | `verify-signature` | `--input`, `-i`; `--responder <file>` (default: the certificates the response embeds); `--format`, `-f`. Exit 1 (`E_VERIFY_FAILED`) when no responder certificate verifies it |
 | `check` | `--input`, `-i`; `--cert <file>`, `--issuer <file>` (both required); `--responder <file>` (default: the embedded certificates, then the issuer); `--responder-trusted` (trust the responder out of band; otherwise it must be the CA or a delegate the CA issued with OCSPSigning, RFC 6960 §4.2.2.2); `--hash SHA-1\|SHA-256` (default: the response's own); `--nonce <hex>`; `--require-nonce`; `--at <instant>`; `--stale-tolerance <ms>`; `--future-tolerance <ms>` (accept a thisUpdate this far ahead, default 60000); `--format`, `-f` |
 
@@ -581,6 +598,7 @@ RFC 3161 timestamping, offline: the CLI writes the request and judges the answer
 ```bash
 pkinative tsp request --data <file> | --digest <hex> [--hash SHA-256] [--nonce <n>|random] [--policy <oid>] [-o req.tsq]
 pkinative tsp inspect [<file>] [--as response|token|tstinfo]
+pkinative tsp inspect-request [<file>]
 pkinative tsp verify --response <tsr> | --token <tst> --trust <roots> (--request <tsq> | --data <file> | --digest <hex>)
 ```
 
@@ -588,6 +606,7 @@ pkinative tsp verify --response <tsr> | --token <tst> --trust <roots> (--request
 |---|---|
 | `request` | `--data <file>` (hashed with `--hash`) or `--digest <hex>`; `--hash SHA-256\|SHA-384\|SHA-512` (imprint hash, default `SHA-256`); `--nonce <n>\|random` (decimal, `0x`-hex, or 63 random bits; printed in the status); `--policy <oid>`; `--no-cert-req` (do not ask the TSA to embed its certificate); `--output`, `-o <file>`; `--encoding pem\|der\|hex` (default `der`); `--label <LABEL>` |
 | `inspect` | `--input`, `-i <file>` (default the operand); `--as response\|token\|tstinfo` (skip the detection); `--format`, `-f text\|json` |
+| `inspect-request` | `--input`, `-i <file>` (the request; default the operand); `--format`, `-f text\|json`. Decodes a time-stamp request — the imprint, the policy, the nonce, certReq and the extensions |
 | `verify` | `--response <file>` (or the operand) or `--token <file>`; `--request <file>` (nonce and imprint must match it), `--data <file>` or `--digest <hex>`; `--trust <file>` *(repeatable, required)*; `--untrusted <file>` *(repeatable)*; `--crl <file>`, `--ocsp <file>` *(repeatable)*, `--require-revocation`; `--at <instant>`; `--allow-noncritical-eku` (accept a TSA whose timeStamping EKU is not critical); `--format`, `-f`. Exit 1 (`E_VERIFY_FAILED`) unless the timestamp verifies |
 
 ### Keys
@@ -604,7 +623,7 @@ pkinative key check [<file>] [--key-type <type>] [--rsa-scheme pkcs1|pss]
 | Subcommand | Flags |
 |---|---|
 | `inspect` | `--input`, `-i <file>` (the key, PEM or DER; default the operand); `--format`, `-f text\|json` |
-| `check` | `--input`, `-i`; `--key-type <type>` (of an encrypted key: `ec-p256`, `ec-p384`, `ec-p521`, `ed25519`, `ed448`, `rsa`, `rsa-pss`); `--hash SHA-256\|SHA-384\|SHA-512` (the digest the key will sign with); `--rsa-scheme pkcs1\|pss` (required for an RSA key); `--salt-length <n>`; `--password-file <file>`; `--password-stdin`; `--format`, `-f` |
+| `check` | `--input`, `-i`; `--key-type <type>` (of an encrypted key: `ec-p256`, `ec-p384`, `ec-p521`, `ed25519`, `ed448`, `rsa`, `rsa-pss`); `--hash SHA-1\|SHA-256\|SHA-384\|SHA-512` (the digest the key will sign with); `--rsa-scheme pkcs1\|pss` (required for an RSA key); `--salt-length <n>`; `--password-file <file>`; `--password-stdin`; `--format`, `-f` |
 
 #### `pkinative p12`
 
@@ -682,7 +701,7 @@ A top-level key applies to every command; a key naming a command (`"cert"`) or a
 | `PKINATIVE_JSON=1` | Same as `--json` |
 | `PKINATIVE_QUIET=1` | Same as `--quiet` |
 | `PKINATIVE_PASSWORD` | The third password source, beside `--password-file` and `--password-stdin`; giving two sources is `E_USAGE` |
-| `PKINATIVE_DEBUG=1` | Adds the stack trace of a failure to stderr |
+| `PKINATIVE_DEBUG=1` | Adds the stack trace of an unexpected `E_RUNTIME` to stderr, and of no other failure |
 | `NO_COLOR` / `FORCE_COLOR` / `TERM=dumb` | Colour of the text report, which is otherwise on when stdout is a terminal (`--no-color` also turns it off) |
 
 The recommended loop for an agent: run `pkinative doctor --json` once per environment; run the command with `--json` (and `--summary` when only the verdict matters); on exit 1 read `error.code`, then `error.pkiCode` and `error.reasons`, and apply `error.remedy` only when the input is trusted and the policy allows it; on exit 2 fix the invocation and never retry it unchanged.
@@ -718,7 +737,7 @@ The CLI computes no verdict of its own, so the engine's conformance — x509-lim
 
 - **Parity with the library.** Parity tests compare the CLI's JSON output with the library's own result for `cert inspect`, `csr inspect`, `crl inspect` and `find`, `ocsp inspect`, `cms inspect` and `verify`, `tsp inspect`, `chain verify`, `asn1 decode`, `pem decode`, `oid list` and `fingerprint`.
 - **OpenSSL reads what the CLI writes.** An interop suite has OpenSSL accept the certificates and requests the CLI creates (ECDSA, RSA PKCS#1 v1.5, RSA-PSS, Ed25519), verify its CMS signatures and read its OCSP and timestamp requests; it is required in the publish gate.
-- **Pinned samples.** 57 runnable samples, each as a `.sh` and a `.ps1` script, cover every invocation but `doctor`, and their output is pinned by hash.
+- **Pinned samples.** 61 runnable samples, each as a `.sh` and a `.ps1` script, cover every invocation but `doctor`, and their output is pinned by hash.
 - **No unmapped failure.** A seeded fuzz suite holds that no argv or input reaches `E_RUNTIME`, and coverage is 100 % on statements, branches, functions and lines.
 
 ## Not supported
@@ -739,12 +758,12 @@ The engine's own refusals — DSA verification, ETSI long-term signature formats
 
 ## Versioning
 
-pkinative-cli follows Semantic Versioning, and its agent contract is stable across 1.x: the commands and their flags, the exit codes, the 13 `E_*` classes and the `PKI_*` → `E_*` mapping, the envelope fields, the `schema` subjects and the configuration keys; fields are only ever added. pkinative-cli 1.0.0, released on 2026-10-08, pins pkinative ^1.0.0; security fixes land on the latest 1.x minor, for as long as the engine's 1.x line is supported.
+pkinative-cli follows Semantic Versioning, and its agent contract is stable across 1.x: the commands and their flags, the exit codes, the 13 `E_*` classes and the `PKI_*` → `E_*` mapping, the envelope fields, the `schema` subjects and the configuration keys; fields are only ever added. pkinative-cli 1.1.0, released on 2026-11-29, pins pkinative ^1.1.0; security fixes land on the latest 1.x minor, for as long as the engine's 1.x line is supported.
 
 ## Further reading
 
 - [CLI command builder](../playgrounds/cli.html) — assemble a command line, checked against the CLI's refusals, and copy it.
-- [CLI use cases](use-cases-cli.md) — a CI chain gate, offline revocation, a signed and timestamped release, a PKCS#12 audit.
+- [CLI use cases](use-cases-cli.md) — a CI chain gate, offline revocation, a signed and timestamped release, a PKCS#12 audit, requests and attribute certificates read.
 - [MCP guide](mcp.md) — the same engine for AI assistants.
 - [Choosing a library and a surface](choose.md#choosing-your-surface) — library, CLI or MCP server, per capability.
 - [Errors, diagnostics and reasons](errors.md) · [Security model](security.md) · [Conformance](conformance.md).

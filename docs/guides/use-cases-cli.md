@@ -1,8 +1,8 @@
 # CLI use cases
 
-> **Four pipelines built from the pkinative-cli samples: a CI gate on a chain and its expiry, revocation checked offline, a signed and timestamped release, and a PKCS#12 audit.** Every command below is one a sample runs, or a flag the CLI guide documents.
+> **Five pipelines built from the pkinative-cli samples: a CI gate on a chain and its expiry, revocation checked offline, a signed and timestamped release, a PKCS#12 audit, and requests and attribute certificates read.** Every command below is one a sample runs, or a flag the CLI guide documents.
 
-pkinative-cli 1.0.0 ships 57 samples in its repository's `samples/` directory, at least one for every invocation but `doctor`, each as a `.sh` and a `.ps1` script that its CI runs and pins. A sample runs from the repository root against the test PKI in `tests/fixtures/pki` (`F` below), the inputs in `samples/inputs` (`S`) and an output directory (`O`), and calls `${PKINATIVE:-node dist/cli.cjs}` — with the CLI installed, `PKINATIVE=pkinative`. The cases below quote those command lines, then show the output the 1.0.0 binary prints for them; every flag is documented in the [CLI guide](cli.md).
+pkinative-cli 1.1.0 ships 61 samples in its repository's `samples/` directory, at least one for every invocation but `doctor`, each as a `.sh` and a `.ps1` script that its CI runs and pins. A sample runs from the repository root against the test PKI in `tests/fixtures/pki` (`F` below), the inputs in `samples/inputs` (`S`) and an output directory (`O`), and calls `${PKINATIVE:-node dist/cli.cjs}` — with the CLI installed, `PKINATIVE=pkinative`. Cases 1 to 4 quote those command lines, then show the output the 1.1.0 binary prints for them; Case 5 does the same for what pkinative-cli 1.1.0 added. Every flag is documented in the [CLI guide](cli.md).
 
 ```bash
 F=tests/fixtures/pki S=samples/inputs O=test-output/samples
@@ -227,6 +227,77 @@ The failures an audit meets are classes, each with its remedy (exit codes in bra
 A wrong password is `E_PASSWORD` [1]; a password on argv is `E_USAGE` [2]. A legacy file — RC2 or 3DES, the RFC 7292 Appendix B MAC — is described by `p12 inspect` (`mac.kind` is `pkcs12-kdf`, the scheme is named) and refused by `p12 open` with `E_SECURITY` [1], the reasons `PKI_REASON_PKCS12_INTEGRITY_UNVERIFIED` and `PKI_REASON_PKCS12_ENCRYPTION_UNSUPPORTED`, and the one-time OpenSSL 3.4 conversion as `remedy`. A file whose MAC cannot be checked opens only under `--allow-unverified-integrity`, for a file whose origin you trust; an RSA key opens only with `--rsa-scheme pkcs1|pss`.
 
 **Limits.** No `key` or `p12` report contains a key byte: they are allow-list views, and keys are imported non-extractable. The CLI writes no PKCS#12 or PKCS#8 — a converted file comes from OpenSSL — and `--certs-out` writes the certificates and CRLs only, and only from a file that opened.
+
+## Case 5 — Reading a request before answering it, and an attribute certificate
+
+A request is the half of an exchange nobody reads: an OCSP request that names another certificate, or a time-stamp request over another hash, gets a perfectly good answer to the wrong question. Since pkinative-cli 1.1.0 the CLI reads both back — the request you are about to send, or the one a client sent you — and reads an RFC 5755 attribute certificate, which binds a role, a group or a clearance to a holder and is signed by an AC issuer.
+
+![Architecture: pkinative ocsp inspect-request reads an OCSP request, one you are about to send or one a client sent you: each CertID, the requestor, the extensions and the nonce, with the signature of a signed request shown, not verified. pkinative tsp inspect-request reads a time-stamp request: the imprint, the policy, the nonce, certReq and the extensions. pkinative acert inspect reads an RFC 5755 attribute certificate, its holder, issuer, validity, attributes and extensions, and acert verify-signature checks its signature against the AC issuer's certificate. Limits: the CLI reads what is asked and answers nothing, it is no responder and no TSA, and RFC 5755 §5 validation is the caller's composition.](../assets/use-case-cli-read-requests.svg)
+
+The building blocks, from `samples/ocsp/`, `samples/tsp/` and `samples/acert/` — one sample for each invocation pkinative-cli 1.1.0 added:
+
+```bash
+# samples/ocsp/ocsp-inspect-request.sh — read an OCSP request back (expected exit 0)
+pkinative ocsp inspect-request "$F"/leaf.ocsp-req.der
+
+# samples/tsp/tsp-inspect-request.sh — read a time-stamp request back, as JSON (expected exit 0)
+pkinative tsp inspect-request "$F"/content.tsq --json
+
+# samples/acert/acert-inspect.sh — decode an RFC 5755 attribute certificate (expected exit 0)
+pkinative acert inspect "$F"/acert.pem
+
+# samples/acert/acert-verify-signature.sh — verify its signature against its issuer (expected exit 0)
+pkinative acert verify-signature "$F"/acert.der --issuer "$F"/ed25519.crt.pem
+```
+
+What the first, the third and the fourth print:
+
+```text
+OCSP request (RFC 6960 §4.1)
+  Requestor:  (not named)
+  Signed:     no
+  Nonce:      1538349c433373ed058c291909df5b3e
+  serial 1001: sha256 name 6445323505d6fdd731e1330cfe6724f37cef7f6086d287b50353561b96e64e19 key 1c0b32ab5ee79c8e1de725b94e5ef34ce779d13fef4d97c290fe5931cc4c47c4
+
+Attribute certificate (RFC 5755)
+  Serial:      4001
+  Holder:      certificate 1001 of DirName:CN=Test Intermediate CA,O=pkinative-cli test,C=FR
+  Issuer:      CN=Test Ed25519 Root,O=pkinative-cli test,C=FR
+  Not before:  2026-01-01T00:00:00.000Z
+  Not after:   2046-01-01T00:00:00.000Z
+  Signature:   Ed25519
+  Attributes:  1
+    role [role]
+  Extensions:  noRevAvail
+
+attribute certificate signature: valid
+```
+
+`ocsp inspect-request` decodes an RFC 6960 request: each CertID with its encoded bytes, the requestor, the extensions and the nonce. A nonce is 1 to 128 octets (RFC 9654); one outside that range is returned as it is and reported, because refusing it is the responder's decision. A signed request has its signature shown, not verified. `tsp inspect-request` decodes an RFC 3161 request: the message imprint and its hash algorithm, the policy, the nonce, `certReq` and the extensions — an extension it does not recognise is kept. Under `--json` the time-stamp request report carries `version`, `messageImprint` (`hashAlgorithm`, `hashedMessage`), `nonce`, `certReq`, `extensions` and the request's `der`.
+
+`acert inspect` decodes the holder, the issuer, the validity, the six attributes of RFC 5755 §4.4 — role, group, clearance, access identity, charging identity, service authentication — and the three extensions only an attribute certificate carries (`targetInformation`, `auditIdentity`, `noRevAvail`); what the profile forbids and its ASN.1 module admits is a diagnostic. `acert verify-signature` answers one question: did the key of the certificate given as `--issuer` sign this attribute certificate. It is the engine's check for certificates and CRLs, with the same algorithm-match rule and the same SHA-1 refusal.
+
+A responder front end, a time-stamping proxy or an authorisation service built on those pieces reads before it acts (`jq` assumed on the runner):
+
+```bash
+# Before a request leaves: read back what you are about to ask.
+pkinative ocsp request --cert leaf.pem --issuer ca.pem --nonce random -o req.der
+pkinative ocsp inspect-request req.der --json > asked-ocsp.json
+pkinative tsp request --data signature.bin --nonce random -o stamp.tsq
+pkinative tsp inspect-request stamp.tsq --json > asked-tsp.json
+
+# Before a request is answered: bytes that are not a request stop here, with the error on stderr.
+pkinative ocsp inspect-request incoming.der --json > incoming.json 2> envelope.json \
+  || { echo "not an OCSP request: $(jq -r .error.code envelope.json)"; exit 1; }
+
+# An attribute certificate: read it, then check who signed it.
+pkinative acert inspect role.ac.der --json > ac.json
+pkinative acert verify-signature role.ac.der --issuer ac-issuer.pem
+```
+
+Bytes that are not the DER or PEM structure they claim to be are the class `E_PARSE`, exit 1; a signature that does not verify is a negative verdict, not a parse failure: `acert verify-signature` prints `{"valid":false}` and exits 1 with `E_VERIFY_FAILED`, and without `--issuer` it is a usage error, exit 2.
+
+**Limits.** The two `inspect-request` commands read what is asked and answer nothing: the CLI is no OCSP responder and no TSA, and whether a token answers a request is for `tsp verify --request` to decide (Case 3). The signature of a signed OCSP request is shown, not verified. `acert` reads and checks one signature, and neither subcommand is a verdict: a signature that verifies says the issuer's key signed the attribute certificate, and RFC 5755 §5 validation — the issuer's own certificate path (`chain verify`), the validity at your instant, the holder binding, targeting and revocation — is the caller's composition ([ADR 0028](../adr/0028-attribute-certificates-are-read-not-judged.md)).
 
 ## See also
 

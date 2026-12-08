@@ -1,10 +1,10 @@
 {
-  "$comment": "The command surface of pkinative-cli 1.0.0, projected from its own capability manifest (`pkinative schema manifest`) by scripts/build-cli-surface.ts — never hand-edited. The per-command report and summary JSON Schemas are left out: `pkinative schema report <command> [<sub>]` serves them. cli-surface-parity holds the CLI guide and the command builder to this file.",
+  "$comment": "The command surface of pkinative-cli 1.1.0, projected from its own capability manifest (`pkinative schema manifest`) by scripts/build-cli-surface.ts — never hand-edited. The per-command report and summary JSON Schemas are left out: `pkinative schema report <command> [<sub>]` serves them. cli-surface-parity holds the CLI guide and the command builder to this file.",
   "schemaVersion": 1,
   "package": "pkinative-cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "binary": "pkinative",
-  "pkinative": "1.0.0",
+  "pkinative": "1.1.0",
   "offline": true,
   "wire": {
     "bigint": "decimal string",
@@ -39,7 +39,7 @@
     },
     {
       "code": "E_SECURITY",
-      "meaning": "A security policy refused the input: SHA-1 without --allow-sha1, PBES1, a legacy PKCS#12 MAC."
+      "meaning": "A security policy refused the input: a SHA-1 signature read without --allow-sha1, PBES1, a legacy PKCS#12 cipher, an RFC 7292 Appendix B MAC under p12 verify-mac. (Asking to produce SHA-1 without the flag is E_USAGE.)"
     },
     {
       "code": "E_LIMIT",
@@ -63,7 +63,7 @@
     },
     {
       "code": "E_VERIFY_FAILED",
-      "meaning": "A signature, chain, request, time-stamp or MAC verdict is negative; the report says why."
+      "meaning": "A signature, chain, request, time-stamp or MAC verdict is negative or could not be established; the reasons of the report, when it has them, say why. PKI_REASON_SIGNATURE_NOT_CHECKED means this host cannot verify the algorithm, not that the signature is bad."
     },
     {
       "code": "E_CHECK_FAILED",
@@ -609,7 +609,7 @@
             },
             {
               "name": "hash",
-              "value": "SHA-256|SHA-384|SHA-512"
+              "value": "SHA-1|SHA-256|SHA-384|SHA-512"
             },
             {
               "name": "rsa-scheme",
@@ -662,7 +662,7 @@
             },
             {
               "name": "hash",
-              "value": "SHA-256|SHA-384|SHA-512"
+              "value": "SHA-1|SHA-256|SHA-384|SHA-512"
             },
             {
               "name": "rsa-scheme",
@@ -909,7 +909,7 @@
             },
             {
               "name": "hash",
-              "value": "SHA-256|SHA-384|SHA-512"
+              "value": "SHA-1|SHA-256|SHA-384|SHA-512"
             },
             {
               "name": "rsa-scheme",
@@ -948,6 +948,64 @@
               "name": "input",
               "alias": "i",
               "value": "file"
+            },
+            {
+              "name": "format",
+              "alias": "f",
+              "value": "text|json"
+            }
+          ],
+          "operands": {
+            "max": 1,
+            "for": [
+              "input"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "acert",
+      "group": "Certificates",
+      "summary": "Inspect RFC 5755 attribute certificates and check their signature",
+      "subcommands": [
+        {
+          "name": "inspect",
+          "summary": "Decode an attribute certificate",
+          "flags": [
+            {
+              "name": "input",
+              "alias": "i",
+              "value": "file"
+            },
+            {
+              "name": "format",
+              "alias": "f",
+              "value": "text|json"
+            }
+          ],
+          "operands": {
+            "max": 1,
+            "for": [
+              "input"
+            ]
+          }
+        },
+        {
+          "name": "verify-signature",
+          "summary": "Verify the AC signature against its issuer certificate",
+          "flags": [
+            {
+              "name": "input",
+              "alias": "i",
+              "value": "file"
+            },
+            {
+              "name": "issuer",
+              "value": "file"
+            },
+            {
+              "name": "allow-algorithm-mismatch"
             },
             {
               "name": "format",
@@ -1395,6 +1453,28 @@
           }
         },
         {
+          "name": "inspect-request",
+          "summary": "Decode an OCSP request (signature shown, not verified)",
+          "flags": [
+            {
+              "name": "input",
+              "alias": "i",
+              "value": "file"
+            },
+            {
+              "name": "format",
+              "alias": "f",
+              "value": "text|json"
+            }
+          ],
+          "operands": {
+            "max": 1,
+            "for": [
+              "input"
+            ]
+          }
+        },
+        {
           "name": "verify-signature",
           "summary": "Verify the responder signature",
           "flags": [
@@ -1558,7 +1638,7 @@
             },
             {
               "name": "hash",
-              "value": "SHA-256|SHA-384|SHA-512"
+              "value": "SHA-1|SHA-256|SHA-384|SHA-512"
             },
             {
               "name": "rsa-scheme",
@@ -1869,6 +1949,28 @@
           }
         },
         {
+          "name": "inspect-request",
+          "summary": "Decode a time-stamp request",
+          "flags": [
+            {
+              "name": "input",
+              "alias": "i",
+              "value": "file"
+            },
+            {
+              "name": "format",
+              "alias": "f",
+              "value": "text|json"
+            }
+          ],
+          "operands": {
+            "max": 1,
+            "for": [
+              "input"
+            ]
+          }
+        },
+        {
           "name": "verify",
           "summary": "Verify a time-stamp token or response",
           "flags": [
@@ -1980,7 +2082,7 @@
             },
             {
               "name": "hash",
-              "value": "SHA-256|SHA-384|SHA-512"
+              "value": "SHA-1|SHA-256|SHA-384|SHA-512"
             },
             {
               "name": "rsa-scheme",

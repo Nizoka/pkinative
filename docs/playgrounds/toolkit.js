@@ -17,11 +17,23 @@
    exports the public half (SubjectPublicKeyInfo) to describe it.
    pkinative generates no key and exports none: it receives the
    non-extractable private CryptoKey and hands it to Web Crypto to sign.
+   "Make an attribute certificate" does the same twice, for an issuer
+   and a holder.
+
+   ── The one structure assembled by hand ──────────────────────
+   pkinative reads an attribute certificate and checks its signature;
+   it has no attribute-certificate writer. "Make an attribute
+   certificate" therefore assembles one in attribute-certificate.js,
+   from the engine's public structural encoders, and signs its acinfo
+   with crypto.subtle.sign — this page's act, said on the page. The
+   OCSP request and the time-stamp request the other two buttons make
+   come out of the engine's own writers.
 
    Failure is a first-class output: a PkiError is rendered with its
    code and its class, as playground.js does.
    ═══════════════════════════════════════════════════════════════ */
 
+import { buildAttributeCertificate } from './attribute-certificate.js';
 import { loadEngine } from './load-engine.js';
 import { SAMPLES } from './samples.js';
 
@@ -30,9 +42,13 @@ const {
     computeFingerprint,
     computeFingerprintAsync,
     computeKeyIdentifier,
+    createCertificate,
     createCertificationRequest,
+    createOcspRequest,
+    createTimeStampRequest,
     decodeOid,
     decodePem,
+    encodeKeyUsage,
     encodeObjectIdentifier,
     encodeOid,
     encodePem,
@@ -43,10 +59,13 @@ const {
     getOidName,
     isValidOid,
     OID_REGISTRY,
+    parseAttributeCertificate,
     parseCertificate,
     parseCertificateList,
     parseCertificationRequest,
+    parseOcspRequest,
     parseOcspResponse,
+    parseTimeStampRequest,
     PkiCertificateError,
     PkiCmsError,
     PkiCryptoError,
@@ -54,6 +73,7 @@ const {
     PkiError,
     PkiKeyError,
     PkiLimitError,
+    verifyAttributeCertificateSignature,
     verifyCertificateChain,
     verifyCertificationRequest,
     verifyCrlSignature,
@@ -249,6 +269,10 @@ function extensionSummary(extension) {
         case 'freshestCRL': return extension.points.flatMap((p) => (p.fullName ?? []).map(generalName)).join(', ');
         case 'authorityInfoAccess':
         case 'subjectInfoAccess': return extension.descriptions.map((d) => `${named(d.accessMethod)} → ${generalName(d.accessLocation)}`).join(', ');
+        // The three only an attribute certificate carries (RFC 5755 §4.3).
+        case 'targetInformation': return extension.targets.map((t) => (t.kind === 'targetCert' ? `targetCert (${String(t.der.length)} bytes)` : `${t.kind} ${generalName(t.name)}`)).join(', ');
+        case 'auditIdentity': return `${String(extension.identity.length)} bytes`;
+        case 'noRevAvail': return 'no revocation information will be published for this attribute certificate';
         default: return extension.valueDer ? `${String(extension.valueDer.length)} bytes` : '';
     }
 }
@@ -484,13 +508,13 @@ onInput($('fp-input'), runFingerprint);
 $('fp-separator').addEventListener('change', runFingerprint);
 $('fp-case').addEventListener('change', runFingerprint);
 
-// ── 4. CSR, CRL and OCSP inspection ───────────────────────────
+// ── 4. Requests, revocation lists, OCSP messages, attribute certificates ─
 
 /** A file that was dropped or chosen: its bytes win over the textarea until the text is edited. */
 let loadedFile = null;
 let inspRun = 0;
 
-const KIND_OF_LABEL = { 'CERTIFICATE REQUEST': 'csr', 'NEW CERTIFICATE REQUEST': 'csr', 'X509 CRL': 'crl', 'OCSP RESPONSE': 'ocsp' };
+const KIND_OF_LABEL = { 'CERTIFICATE REQUEST': 'csr', 'NEW CERTIFICATE REQUEST': 'csr', 'X509 CRL': 'crl', 'OCSP RESPONSE': 'ocsp', 'ATTRIBUTE CERTIFICATE': 'acert' };
 
 async function renderCsr(der, panel) {
     const request = parseCertificationRequest(der, QUIET);
@@ -587,6 +611,110 @@ async function renderOcsp(der, panel, issuer) {
     return `an OCSP response, status ${response.status}`;
 }
 
+/** The holder of an attribute certificate: up to three references (RFC 5755 §4.2.2). */
+function holderText(holder) {
+    const parts = [];
+    const base = holder.baseCertificateId;
+    if (base) parts.push(`baseCertificateID: ${base.issuer.map(generalName).join(', ')}, serial ${base.serial.hex}`);
+    if (holder.entityName) parts.push(`entityName: ${holder.entityName.map(generalName).join(', ')}`);
+    if (holder.objectDigestInfo) parts.push(`objectDigestInfo: ${holder.objectDigestInfo.digestedObjectType}, ${named(holder.objectDigestInfo.digestAlgorithm.oid)}`);
+    return parts.length === 0 ? '(no reference)' : parts.join(' · ');
+}
+
+/** A one-line rendering of a decoded attribute (RFC 5755 §4.4). authInfo is authentication data: said to be there, never shown. */
+function attributeSummary(attribute) {
+    const syntax = (s) => s.values.map((v) => (v.kind === 'octets' ? hex(v.value) : v.value)).join(', ');
+    const service = (i) => `${generalName(i.service)} as ${generalName(i.ident)}${i.authInfo === undefined ? '' : ' (authInfo present, not shown)'}`;
+    switch (attribute.kind) {
+        case 'role': return attribute.roles.map((r) => generalName(r.roleName)).join(', ');
+        case 'group':
+        case 'chargingIdentity': return attribute.syntaxes.map(syntax).join(' · ');
+        case 'authenticationInfo': return attribute.infos.map(service).join(' · ');
+        case 'accessIdentity': return attribute.identities.map(service).join(' · ');
+        case 'clearance': return attribute.clearances.map((c) => `${c.policyId}: ${c.classList.join(', ')}`).join(' · ');
+        default: return `${String(attribute.values.length)} value${attribute.values.length === 1 ? '' : 's'}, not decoded`;
+    }
+}
+
+async function renderAcert(der, panel, issuer) {
+    const ac = parseAttributeCertificate(der, QUIET);
+    const box = section(panel, 'Attribute certificate (RFC 5755)');
+    const issuerNames = (ac.issuer.issuerName ?? []).map(generalName).join(', ');
+    facts(box, [
+        ['Version', `v${String(ac.version)}`],
+        ['Holder', holderText(ac.holder)],
+        ['Issuer', `${ac.issuer.form}: ${ac.issuer.name ? formatDistinguishedName(ac.issuer.name) : issuerNames || '(no issuerName)'}`],
+        ['Serial', `${ac.serialNumber.hex}  (${ac.serialNumber.value.toString()})`],
+        ['Not before', time(ac.validity.notBefore)],
+        ['Not after', time(ac.validity.notAfter)],
+        ['Signed with', named(ac.signatureAlgorithm.oid)],
+    ]);
+    note(box, 'Read, not judged: parsing compares nothing with the clock and checks no signature.');
+    const attrs = section(panel, `Attributes (${String(ac.attributes.length)})`);
+    if (ac.attributes.length === 0) note(attrs, 'No attributes.');
+    else table(attrs, ['Attribute', 'OID', 'Values', 'Decoded'], ac.attributes.map((a) => [a.kind === 'unknown' ? getOidName(a.oid) ?? 'unknown' : a.kind, a.oid, String(a.values.length), { text: attributeSummary(a), wrap: true }]));
+    const exts = section(panel, `Extensions (${String(ac.extensions.length)})`);
+    extensionsTable(exts, ac.extensions);
+    if (issuer) {
+        const sig = section(panel, 'verifyAttributeCertificateSignature');
+        try {
+            const ok = await verifyAttributeCertificateSignature(ac, issuer);
+            facts(sig, [
+                ['Issuer checked against', formatDistinguishedName(issuer.subject)],
+                ['Issuer name', ac.issuer.name && sameBytes(ac.issuer.name.der, issuer.subject.der) ? 'the attribute certificate names this certificate\'s subject' : 'the attribute certificate does not name this certificate\'s subject'],
+                ['Signature', ok ? 'valid' : 'does not verify with this issuer'],
+            ]);
+        } catch (error) {
+            sig.appendChild(el('p', describeFailure(error), 'pg-status error'));
+        }
+        note(sig, 'This checks one signature: that this key signed the acinfo. It does not validate the attribute certificate — the issuer\'s path to a trust anchor, the validity period at your instant, the holder binding, targeting, revocation and an issuer that is not a CA are RFC 5755 §5, which pkinative leaves to the caller.');
+    }
+    diagnostics(panel, ac.diagnostics);
+    return `an attribute certificate with ${String(ac.attributes.length)} attribute${ac.attributes.length === 1 ? '' : 's'}`;
+}
+
+async function renderOcspRequest(der, panel) {
+    const request = parseOcspRequest(der, QUIET);
+    const box = section(panel, 'OCSP request (RFC 6960)');
+    const signature = request.signature;
+    facts(box, [
+        ['Version', `v${String(request.version)}`],
+        ['Requestor name', request.requestorName === undefined ? '(absent)' : generalName(request.requestorName)],
+        ['Nonce', request.nonce === undefined ? '(none)' : hex(request.nonce)],
+        ['Signature', signature === undefined ? 'unsigned' : `signed with ${named(signature.signatureAlgorithm.oid)}, ${String(signature.certificates.length)} certificate${signature.certificates.length === 1 ? '' : 's'} attached — shown, not verified`],
+    ]);
+    note(box, 'A request is a question. Nothing here says it was answered: checkOcspStatus holds a response to it.');
+    const asked = section(panel, `Certificates asked about (${String(request.requests.length)})`);
+    table(asked, ['Serial', 'CertID hash', 'Issuer name hash', 'Issuer key hash'], request.requests.map((r) => [
+        r.certId.serialNumber.hex,
+        named(r.certId.hashAlgorithm.oid),
+        { text: hex(r.certId.issuerNameHash), wrap: true },
+        { text: hex(r.certId.issuerKeyHash), wrap: true },
+    ]));
+    const exts = section(panel, `Request extensions (${String(request.extensions.length)})`);
+    extensionsTable(exts, request.extensions);
+    diagnostics(panel, request.diagnostics);
+    return `an OCSP request about ${String(request.requests.length)} certificate${request.requests.length === 1 ? '' : 's'}`;
+}
+
+async function renderTimeStampRequest(der, panel) {
+    const request = parseTimeStampRequest(der, QUIET);
+    const box = section(panel, 'Time-stamp request (RFC 3161)');
+    facts(box, [
+        ['Version', `v${String(request.version)}`],
+        ['Hash algorithm', named(request.messageImprint.hashAlgorithm.oid)],
+        ['Hashed message', hex(request.messageImprint.hashedMessage)],
+        ['Policy', request.policy === undefined ? '(left to the TSA)' : named(request.policy)],
+        ['Nonce', request.nonce === undefined ? '(none)' : request.nonce.toString()],
+        ['certReq', request.certReq ? 'true — the TSA is asked to include its certificate in the token' : 'false'],
+    ]);
+    note(box, 'A request carries the hash of the data, not the data. Nothing here says it was answered: verifyTimeStampToken holds a token to the request\'s bytes.');
+    const exts = section(panel, `Extensions (${String(request.extensions.length)})`);
+    extensionsTable(exts, request.extensions);
+    diagnostics(panel, request.diagnostics);
+    return 'a time-stamp request';
+}
+
 async function runInspect() {
     const run = ++inspRun;
     const panel = $('insp-output');
@@ -608,7 +736,7 @@ async function runInspect() {
             }
         } else {
             const parsed = readInput($('insp-input').value);
-            if (parsed === null) { status(line, 'info', 'Drop a file, paste one, or press Make a CSR.'); return; }
+            if (parsed === null) { status(line, 'info', 'Drop a file, paste one, or press one of the four Make buttons.'); return; }
             ({ bytes: der, label } = parsed.blocks[0]);
             form = parsed.form;
         }
@@ -618,8 +746,8 @@ async function runInspect() {
     }
     const issuer = CERTS.get($('insp-issuer').value);
     const chosen = $('insp-kind').value;
-    const kinds = chosen !== 'auto' ? [chosen] : label && KIND_OF_LABEL[label] ? [KIND_OF_LABEL[label]] : ['csr', 'crl', 'ocsp'];
-    const render = { csr: renderCsr, crl: renderCrl, ocsp: renderOcsp };
+    const kinds = chosen !== 'auto' ? [chosen] : label && KIND_OF_LABEL[label] ? [KIND_OF_LABEL[label]] : ['csr', 'crl', 'ocsp', 'acert', 'ocspreq', 'tsq'];
+    const render = { csr: renderCsr, crl: renderCrl, ocsp: renderOcsp, acert: renderAcert, ocspreq: renderOcspRequest, tsq: renderTimeStampRequest };
     const failures = [];
     for (const kind of kinds) {
         const attempt = el('div');
@@ -635,12 +763,86 @@ async function runInspect() {
     }
     if (run !== inspRun) return;
     if (label === 'CERTIFICATE' && chosen === 'auto') {
-        status(line, 'info', 'That is a certificate, not a request, a CRL or an OCSP response: the certificate inspector and the fingerprint tool above read it.');
+        status(line, 'info', 'That is a certificate, not a request, a CRL, an OCSP message or an attribute certificate: the certificate inspector and the fingerprint tool above read it.');
         return;
     }
-    const names = { csr: 'parseCertificationRequest', crl: 'parseCertificateList', ocsp: 'parseOcspResponse' };
+    const names = { csr: 'parseCertificationRequest', crl: 'parseCertificateList', ocsp: 'parseOcspResponse', acert: 'parseAttributeCertificate', ocspreq: 'parseOcspRequest', tsq: 'parseTimeStampRequest' };
     for (const [kind, error] of failures) failureBox(panel, `${names[kind]} refused it`, error);
-    status(line, 'error', failures.length > 1 ? 'Not a request, a CRL or an OCSP response: each reader refused it, as shown below.' : 'Refused — see below.');
+    status(line, 'error', failures.length > 1 ? 'Not a request, a CRL, an OCSP message or an attribute certificate: each of the six readers refused it, as shown below.' : 'Refused — see below.');
+}
+
+/** What a Make button made goes where a pasted object would: the textarea, read back by the detecting inspector. */
+async function showMade(text) {
+    loadedFile = null;
+    $('insp-input').value = text;
+    $('insp-kind').value = 'auto';
+    await runInspect();
+}
+
+const EC_P256 = { name: 'ECDSA', hash: 'SHA-256', namedCurve: 'P-256' };
+const AC_ISSUER_ID = 'page-ac-issuer';
+const STAMPED_TEXT = 'Stamped in the browser by the pkinative toolkit.';
+
+/**
+ * pkinative has no attribute-certificate writer. The page generates two
+ * ephemeral key pairs, has `createCertificate` write a self-signed
+ * certificate for an AC issuer and one for a holder, assembles the
+ * attribute certificate from the structural encoders and signs it with the
+ * issuer's key (attribute-certificate.js). The issuer joins the issuer
+ * picker, selected, so the inspector checks the signature against it.
+ */
+async function makeAcert() {
+    const line = $('insp-status');
+    try {
+        const now = Math.floor(Date.now() / 1000) * 1000;
+        const month = 30 * 86400000;
+        const selfSigned = async (serialNumber, commonName) => {
+            const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
+            const signingKey = { key: pair.privateKey, algorithm: EC_P256 };
+            const der = await createCertificate({
+                serialNumber,
+                subject: [[{ type: '2.5.4.3', value: commonName }]],
+                notBefore: now,
+                notAfter: now + month,
+                subjectPublicKey: new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey)),
+                extensions: [{ oid: '2.5.29.15', critical: true, value: encodeKeyUsage(['digitalSignature']) }],
+            }, signingKey);
+            return { der, signingKey };
+        };
+        const issuer = await selfSigned(1n, 'Toolkit AC issuer');
+        const holder = await selfSigned(2n, 'toolkit-holder.example');
+        const der = await buildAttributeCertificate(mod, { issuerCertificate: issuer.der, signingKey: issuer.signingKey, holderCertificate: holder.der, serialNumber: 3n, notBefore: now, notAfter: now + month });
+        CERTS.set(AC_ISSUER_ID, parseCertificate(issuer.der, QUIET));
+        const picker = $('insp-issuer');
+        if (!Array.from(picker.options).some((option) => option.value === AC_ISSUER_ID)) picker.appendChild(Object.assign(el('option', 'Toolkit AC issuer — the certificate this page just made'), { value: AC_ISSUER_ID }));
+        picker.value = AC_ISSUER_ID;
+        await showMade(encodePem('ATTRIBUTE CERTIFICATE', der));
+    } catch (error) {
+        status(line, 'error', describeFailure(error));
+    }
+}
+
+/** Written by the engine: the request for R12 under ISRG Root X1, with a nonce this page draws. */
+async function makeOcspRequest() {
+    try {
+        const der = createOcspRequest(CERTS.get('lets-encrypt-r12'), CERTS.get('isrg-root-x1'), { hashAlgorithm: 'SHA-256', nonce: crypto.getRandomValues(new Uint8Array(16)) });
+        await showMade(hex(der));
+    } catch (error) {
+        status($('insp-status'), 'error', describeFailure(error));
+    }
+}
+
+/** Written by the engine: a request over the SHA-256 of one sentence, with a 63-bit nonce this page draws. */
+async function makeTimeStampRequest() {
+    try {
+        const random = crypto.getRandomValues(new Uint8Array(8));
+        random[0] &= 0x7f;
+        const drawn = new DataView(random.buffer).getBigUint64(0);
+        const der = createTimeStampRequest(computeFingerprint(new TextEncoder().encode(STAMPED_TEXT), 'SHA-256'), { nonce: drawn === 0n ? 1n : drawn });
+        await showMade(hex(der));
+    } catch (error) {
+        status($('insp-status'), 'error', describeFailure(error));
+    }
 }
 
 /** The page, not pkinative, generates the key pair — see the header. */
@@ -681,6 +883,9 @@ drop.addEventListener('drop', (event) => { event.preventDefault(); drop.classLis
 $('insp-file').addEventListener('change', () => loadFile($('insp-file').files[0]));
 onInput($('insp-input'), () => { loadedFile = null; runInspect(); });
 $('csr-make').addEventListener('click', makeCsr);
+$('acert-make').addEventListener('click', makeAcert);
+$('ocspreq-make').addEventListener('click', makeOcspRequest);
+$('tsq-make').addEventListener('click', makeTimeStampRequest);
 for (const id of ['insp-kind', 'insp-issuer']) $(id).addEventListener('change', runInspect);
 onInput($('insp-serial'), runInspect);
 fillSamples($('insp-issuer'));

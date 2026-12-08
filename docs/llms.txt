@@ -18,9 +18,9 @@ pkinative never implements secret-dependent cryptography in TypeScript; signing 
 - [Standards](https://pkinative.dev/guides/standards.md): every ISO/IEC, ITU-T and IETF standard pkinative touches, its evidence and its gaps — a self-assessment, not a certification
 - [Errors, diagnostics and reasons](https://pkinative.dev/guides/errors.md): every error, reason and diagnostic code with its cause and remedy
 - [CLI reference](https://pkinative.dev/guides/cli.md): pkinative-cli — every command, flag, exit code and error class of the `pkinative` command, and its `--json` agent contract
-- [CLI use cases](https://pkinative.dev/guides/use-cases-cli.md): a CI chain-and-expiry gate, offline revocation, signing and time-stamping a release, auditing a PKCS#12
-- [MCP server](https://pkinative.dev/guides/mcp.md): pkinative-mcp — client configuration, the 34 tools, seven prompts, resources, error and security models
-- [MCP use cases](https://pkinative.dev/guides/use-cases-mcp.md): an agent triaging a failing chain, issuing a test certificate, offline revocation, opening keys safely
+- [CLI use cases](https://pkinative.dev/guides/use-cases-cli.md): a CI chain-and-expiry gate, offline revocation, signing and time-stamping a release, auditing a PKCS#12, reading requests and attribute certificates
+- [MCP server](https://pkinative.dev/guides/mcp.md): pkinative-mcp — client configuration, the 38 tools, seven prompts, resources, error and security models
+- [MCP use cases](https://pkinative.dev/guides/use-cases-mcp.md): an agent triaging a failing chain, issuing a test certificate, offline revocation, opening keys safely, reading requests and attribute certificates
 - [Choosing a library and a surface](https://pkinative.dev/guides/choose.md): when to use pkinative, when another tool is the right one, and library, CLI or MCP server for each capability
 - [Migrating from node-forge or pkijs](https://pkinative.dev/guides/migrate.md): what each node-forge and pkijs call becomes, what changes shape, and what has no counterpart by design
 
@@ -35,10 +35,10 @@ pkinative never implements secret-dependent cryptography in TypeScript; signing 
 
 ## Ecosystem
 
-pkinative is the engine; two published satellites, each its own repository and npm package pinning `pkinative ^1.0.0`, expose it without code. Both run offline and carry pkinative's `PKI_*` codes verbatim.
+pkinative is the engine; two published satellites, each its own repository and npm package pinning `pkinative ^1.1.0`, expose it without code. Both run offline and carry pkinative's `PKI_*` codes verbatim.
 
-- [pkinative-cli](https://github.com/Nizoka/pkinative-cli): `npm install --global pkinative-cli`, binary `pkinative` — 18 commands, 53 invocations, `--json` envelope (exit 0 / 1 / 2), 13 error classes, JSON Schemas (`pkinative schema`); agent contract: https://github.com/Nizoka/pkinative-cli/blob/main/docs/AGENT_CONTRACT.md
-- [pkinative-mcp](https://github.com/Nizoka/pkinative-mcp): `npx -y pkinative-mcp`, registry name `io.github.Nizoka/pkinative-mcp` — 34 tools, seven prompts, `pkinative://output/{+path}` resources, stdio and Streamable HTTP; agent contract: https://github.com/Nizoka/pkinative-mcp/blob/main/docs/AGENT_CONTRACT.md
+- [pkinative-cli](https://github.com/Nizoka/pkinative-cli): `npm install --global pkinative-cli`, binary `pkinative` — 19 commands, 57 invocations, `--json` envelope (exit 0 / 1 / 2), 13 error classes, JSON Schemas (`pkinative schema`); agent contract: https://github.com/Nizoka/pkinative-cli/blob/main/docs/AGENT_CONTRACT.md; the release's whole command surface as one file: https://github.com/Nizoka/pkinative-cli/blob/main/docs/assets/surface.json
+- [pkinative-mcp](https://github.com/Nizoka/pkinative-mcp): `npx -y pkinative-mcp`, registry name `io.github.Nizoka/pkinative-mcp` — 38 tools, seven prompts, `pkinative://output/{+path}` resources, stdio and Streamable HTTP; agent contract: https://github.com/Nizoka/pkinative-mcp/blob/main/docs/AGENT_CONTRACT.md; the release's tools, prompts, codes and variables as one file: https://github.com/Nizoka/pkinative-mcp/blob/main/docs/assets/surface.json
 - [Playgrounds](https://pkinative.dev/playgrounds/): the library in a browser tab, a CLI command builder and an MCP tool explorer
 
 ## Optional

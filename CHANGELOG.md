@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Versions below 1.0.0 were never tagged or published; `0.0.1` on npm is the name reservation.
 
+## [Unreleased]
+
+### Documentation
+
+- **docs(satellites): pkinative-cli 1.1.0 and pkinative-mcp 1.1.0 on the site.** The two satellites, published on 2026-11-29 and 2026-12-05 and pinning `pkinative ^1.1.0`, are recorded in `docs/assets/ecosystem.json` by `npm run satellites:sync`, which read each package's `docs/assets/surface.json` for the first time (contract mode). pkinative-cli has 19 commands and 57 invocations — `acert inspect`, `acert verify-signature`, `ocsp inspect-request` and `tsp inspect-request` are new — and pkinative-mcp has 38 tools, `inspect_attribute_certificate`, `verify_attribute_certificate_signature`, `inspect_ocsp_request` and `inspect_timestamp_request` being new. The CLI and MCP guides document them; the capability matrix of `docs/data/surfaces.json` and of the choosing guide has no `pending` row left, and gains the attribute-certificate row the guide lacked; each use-case guide gains a fifth case with its diagram; and every output the guides quote was replayed against both programs at their 1.1.0 tags — which corrected the server's error example in the errors guide.
+- **docs(playgrounds): attribute certificates, OCSP requests and time-stamp requests in the browser.** The MCP tool explorer has a card for each new tool, the PKI toolkit reads the three structures and makes one of each, and the CLI command builder has a preset for each new command line. pkinative has no attribute-certificate writer: the page assembles its sample from the engine's structural encoders (`docs/playgrounds/attribute-certificate.js`) and says so.
+
 ## [1.1.0] – 2026-11-24
 
 ### Security

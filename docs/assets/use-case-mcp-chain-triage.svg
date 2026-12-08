@@ -10,7 +10,7 @@
 
   <rect width="960" height="560" fill="#F8FAFC"/>
   <text x="480" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">An agent triages a failing TLS chain</text>
-  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">verify_before_trust prompt · inspect_certificate → verify_certificate_chain → the next call — pkinative-mcp 1.0.0</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">verify_before_trust prompt · inspect_certificate → verify_certificate_chain → the next call — pkinative-mcp 1.1.0</text>
 
   <!-- Agent -->
   <rect x="40" y="92" width="170" height="152" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.25"/>

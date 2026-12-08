@@ -138,11 +138,11 @@ const PERTURBATIONS: Readonly<Record<string, Mutation>> = {
     // A live page linking a retired URL: the redirect stub would stay load-bearing forever.
     'redirect-stubs': (f) => edit(f, 'docs/playgrounds/index.html', 'href="certificate.html"', 'href="../playground/certificate.html"'),
     // A command counted in the manifest that its own groups do not list.
-    'satellite-manifest': (f) => edit(f, 'docs/assets/ecosystem.json', '"commands": 18', '"commands": 19'),
+    'satellite-manifest': (f) => edit(f, 'docs/assets/ecosystem.json', '"commands": 19', '"commands": 20'),
     // pdfnative's defect, replayed: the site advertises one tool count, the server registers another.
-    'satellite-counts': (f) => edit(f, 'docs/guides/mcp.md', /\b34 tools\b/, '35 tools'),
+    'satellite-counts': (f) => edit(f, 'docs/guides/mcp.md', /\b38 tools\b/, '39 tools'),
     // A patch release recorded in the manifest and not in the sentence that states the current version.
-    'satellite-stamps': (f) => edit(f, 'docs/guides/cli.md', 'pkinative-cli 1.0.0, released', 'pkinative-cli 1.0.1, released'),
+    'satellite-stamps': (f) => edit(f, 'docs/guides/cli.md', 'pkinative-cli 1.1.0, released', 'pkinative-cli 1.1.1, released'),
     // A tool dropped from the matrix: the reader choosing a surface no longer sees it exists.
     'surfaces-shape': (f) => edit(f, 'docs/data/surfaces.json', '["inspect_pkcs12", "open_pkcs12"]', '["inspect_pkcs12"]'),
     // An error class the CLI raises, gone from its guide.
@@ -156,7 +156,7 @@ const PERTURBATIONS: Readonly<Record<string, Mutation>> = {
     // A control renamed on the page while the agent-facing inventory keeps the old id.
     'playgrounds-manifest': (f) => edit(f, 'docs/data/playgrounds.json', '"id": "chain-run"', '"id": "chain-go"'),
     // A satellite release recorded in the manifest and not in the widget a reader sees without the registry.
-    'versions-widget': (f) => edit(f, 'docs/assets/versions.js', "'pkinative-mcp': { version: '1.0.0'", "'pkinative-mcp': { version: '0.9.0'"),
+    'versions-widget': (f) => edit(f, 'docs/assets/versions.js', "'pkinative-mcp': { version: '1.1.0'", "'pkinative-mcp': { version: '0.9.0'"),
     'release-notes': (f) => edit(f, 'release-notes/v0.1.0.md', '## Downstream integration notes', '## Downstream notes'),
     // The defect this rule exists for: a release whose pull-request body is
     // not in the record, so nobody can check a year later whether a figure
@@ -246,12 +246,12 @@ describe('verify-docs rule table', () => {
 
     it.each([
         // The pin, where no satellite is named: it has to be the pin of both.
-        ['a pin neither satellite carries', 'README.md', 'pinning `pkinative ^1.0.0`', 'pinning `pkinative ^1.1.0`', 'says pkinative ^1.1.0'],
+        ['a pin neither satellite carries', 'README.md', 'pinning `pkinative ^1.1.0`', 'pinning `pkinative ^1.2.0`', 'says pkinative ^1.2.0'],
         // The release day: the CHANGELOG of pkinative-mcp dates 1.0.0 four days before it shipped.
-        ['a release day the manifest does not record', 'docs/guides/mcp.md', 'released on 2026-10-17', 'released on 2026-10-13', 'dates pkinative-mcp to 2026-10-13'],
-        ['an install command of another version', 'docs/guides/cli.md', 'pkinative-cli@1.0.0', 'pkinative-cli@1.0.1', 'names pkinative-cli 1.0.1'],
-        ['a use-case diagram left at the previous version', 'docs/assets/use-case-mcp-open-keys.svg', 'pkinative-mcp 1.0.0', 'pkinative-mcp 0.9.0', 'names pkinative-mcp 0.9.0'],
-        ['the explorer script left at the previous version', 'docs/playgrounds/mcp.js', "name: 'pkinative-mcp',\n    version: '1.0.0'", "name: 'pkinative-mcp',\n    version: '0.9.0'", 'names pkinative-mcp 0.9.0'],
+        ['a release day the manifest does not record', 'docs/guides/mcp.md', 'released on 2026-12-05', 'released on 2026-12-01', 'dates pkinative-mcp to 2026-12-01'],
+        ['an install command of another version', 'docs/guides/cli.md', 'pkinative-cli@1.1.0', 'pkinative-cli@1.1.1', 'names pkinative-cli 1.1.1'],
+        ['a use-case diagram left at the previous version', 'docs/assets/use-case-mcp-open-keys.svg', 'pkinative-mcp 1.1.0', 'pkinative-mcp 0.9.0', 'names pkinative-mcp 0.9.0'],
+        ['the explorer script left at the previous version', 'docs/playgrounds/mcp.js', "name: 'pkinative-mcp',\n    version: '1.1.0'", "name: 'pkinative-mcp',\n    version: '0.9.0'", 'names pkinative-mcp 0.9.0'],
     ])('should fire satellite-stamps on %s', async (_what, file, from, to, message) => {
         const files = { ...TREE };
         edit(files, file, from, to);
@@ -262,7 +262,7 @@ describe('verify-docs rule table', () => {
     it('should let satellite-stamps pass a historical floor, an allowed mention, the changelog and a decision record', async () => {
         const files = { ...TREE };
         // "since" dates a fact; it does not say which version is current.
-        edit(files, 'docs/guides/mcp.md', 'since pkinative-mcp 1.0.0', 'since pkinative-mcp 0.9.0');
+        edit(files, 'docs/guides/mcp.md', 'since pkinative-mcp 1.1.0', 'since pkinative-mcp 0.9.0');
         edit(files, 'docs/guides/errors.md', /\n$/, '\n<!-- verify-docs:allow satellite-stamps (historical: the first release) -->\nRecorded with pkinative-cli 0.9.0.\n');
         edit(files, 'CHANGELOG.md', /\n$/, '\nShipped beside pkinative-cli 0.9.0.\n');
         edit(files, 'docs/adr/README.md', /\n$/, '\nDecided when pkinative-mcp 0.9.0 was current.\n');
@@ -302,11 +302,11 @@ describe('verify-docs rule table', () => {
     });
 
     it.each([
-        ['the subcommand count', 'docs/guides/cli.md', '47 subcommands', '48 subcommands', 'quotes "48 subcommands"'],
+        ['the subcommand count', 'docs/guides/cli.md', '51 subcommands', '52 subcommands', 'quotes "52 subcommands"'],
         ['the commands without subcommands', 'docs/guides/cli.md', 'the 6 commands that take none', 'the 7 commands that take none', 'quotes "7 commands that take none"'],
         ['the schema subjects', 'docs/guides/choose.md', '`schema` (twelve subjects)', '`schema` (eleven subjects)', 'quotes "eleven subjects"'],
-        ['the command groups', 'ROADMAP.md', '18 commands in six groups', '18 commands in five groups', 'quotes "commands in five groups"'],
-        ['the tool groups', 'docs/guides/mcp.md', 'Thirty-four tools in six groups', 'Thirty-four tools in seven groups', 'quotes "tools in seven groups"'],
+        ['the command groups', 'ROADMAP.md', '19 commands in six groups', '19 commands in five groups', 'quotes "commands in five groups"'],
+        ['the tool groups', 'docs/guides/mcp.md', 'Thirty-eight tools in six groups', 'Thirty-eight tools in seven groups', 'quotes "tools in seven groups"'],
         ['the operator variables', 'docs/guides/mcp.md', 'the nine environment variables', 'the eight environment variables', 'quotes "eight environment variables"'],
     ])('should fire satellite-counts on %s', async (_what, file, from, to, message) => {
         const files = { ...TREE };
@@ -1114,7 +1114,7 @@ describe('satellite-counts reads a count only where it counts the satellite', ()
     });
 
     it('should not read "the 6 commands that take none" as the command count', async () => {
-        expect(await count('docs/guides/cli.md', 'The CLI has 53 invocations: 47 subcommands and the 6 commands that take none.')).toEqual([]);
+        expect(await count('docs/guides/cli.md', 'The CLI has 57 invocations: 51 subcommands and the 6 commands that take none.')).toEqual([]);
     });
 
     it('should fire on a wrong CLI command count', async () => {

@@ -109,16 +109,16 @@ const MCP_TODAY = normaliseSurface(mcpContract(), 'pkinative-mcp');
 /** The next release of both: a command, a flag-less invocation, a pin, a tool in each annotation class, a prompt. */
 function nextRelease(): SatelliteSurface[] {
     const cli = cliContract() as { version: string; releasedOn: string; engine: { pin: string }; lists: Record<string, unknown[]>; structured: { commands: object[] } };
-    cli.version = '1.1.0';
-    cli.releasedOn = '2026-11-28';
-    cli.engine.pin = '^1.1.0';
+    cli.version = '1.2.0';
+    cli.releasedOn = '2026-12-19';
+    cli.engine.pin = '^1.2.0';
     cli.lists.commands?.push('audit');
     cli.lists.invocations?.push('audit');
     cli.lists.envVars?.push('PKINATIVE_NO_COLOR');
     cli.structured.commands.push({ name: 'audit', group: 'Meta', summary: 'Audit a directory of certificates', flags: [{ name: 'recursive' }], operands: { max: 1 } });
     const mcp = mcpContract() as { version: string; releasedOn: string; lists: Record<string, string[]>; structured: { tools: object[] } };
     mcp.version = '1.2.0';
-    mcp.releasedOn = '2026-11-29';
+    mcp.releasedOn = '2026-12-20';
     mcp.lists.tools?.push('audit_directory', 'create_crl');
     mcp.lists.prompts?.push('audit_a_directory');
     mcp.lists.wrapperCodes?.push('CODE-NEW');
@@ -171,26 +171,26 @@ describe('planSatellites — a release of both satellites', () => {
         const eco = JSON.parse(files['docs/assets/ecosystem.json'] ?? '{}') as typeof ECO;
         expect(eco.verifiedOn).toBe(DATE);
         expect(eco.packages['pkinative-cli']).toMatchObject({
-            version: '1.1.0', released: '2026-11-28', pin: '^1.1.0',
-            counts: { commands: 19, invocations: 54, errorClasses: 13, schemaSubjects: 12 },
+            version: '1.2.0', released: '2026-12-19', pin: '^1.2.0',
+            counts: { commands: 20, invocations: 58, errorClasses: 13, schemaSubjects: 12 },
             envVars: [...ECO.packages['pkinative-cli'].envVars, 'PKINATIVE_NO_COLOR'],
             exitCodes: [0, 1, 2, 130, 143],
         });
         expect((eco.packages['pkinative-cli'] as unknown as { commandGroups: Record<string, string[]> }).commandGroups['Meta']).toContain('audit');
         expect(eco.packages['pkinative-mcp']).toMatchObject({
-            version: '1.2.0', released: '2026-11-29', pin: '^1.0.0',
-            counts: { tools: 36, prompts: 8, wrapperCodes: 22 },
+            version: '1.2.0', released: '2026-12-20', pin: '^1.1.0',
+            counts: { tools: 40, prompts: 8, wrapperCodes: 22 },
             tools: [...ECO.packages['pkinative-mcp'].tools, 'audit_directory', 'create_crl'],
             toolGroups: { ...ECO.packages['pkinative-mcp'].toolGroups, Meta: 5 },
-            toolAnnotations: { readOnly: 24, writes: ECO.packages['pkinative-mcp'].toolAnnotations.writes, produces: [...ECO.packages['pkinative-mcp'].toolAnnotations.produces, 'create_crl'].sort() },
+            toolAnnotations: { readOnly: 28, writes: ECO.packages['pkinative-mcp'].toolAnnotations.writes, produces: [...ECO.packages['pkinative-mcp'].toolAnnotations.produces, 'create_crl'].sort() },
         });
         // The engine's own record is release-prepare's, never this pass's.
         expect(eco.packages.pkinative).toEqual(ECO.packages.pkinative);
-        expect(files['docs/assets/versions.js']).toContain("'pkinative-cli': { version: '1.1.0', pin: '^1.1.0' }");
-        expect(files['docs/assets/versions.js']).toContain("'pkinative-mcp': { version: '1.2.0', pin: '^1.0.0' }");
+        expect(files['docs/assets/versions.js']).toContain("'pkinative-cli': { version: '1.2.0', pin: '^1.2.0' }");
+        expect(files['docs/assets/versions.js']).toContain("'pkinative-mcp': { version: '1.2.0', pin: '^1.1.0' }");
         expect(files['docs/assets/versions.js']).toContain(`'pkinative': { version: '${ECO.packages.pkinative.version}', pin: null }`);
         expect(files['docs/index.html']).toContain(`<time id="verified-on" datetime="${DATE}">${DATE}</time>`);
-        expect(JSON.parse(files['docs/data/cli-surface.json'] ?? '{}')).toMatchObject({ version: '1.1.0', package: 'pkinative-cli' });
+        expect(JSON.parse(files['docs/data/cli-surface.json'] ?? '{}')).toMatchObject({ version: '1.2.0', package: 'pkinative-cli' });
     });
 
     it('should keep the manifest\'s own formatting: only the lines of the fields it owns differ', () => {
@@ -198,7 +198,7 @@ describe('planSatellites — a release of both satellites', () => {
         const after = (files['docs/assets/ecosystem.json'] ?? '').split('\n');
         const untouched = before.filter((l) => after.includes(l)).length;
         expect(before.length - untouched).toBeLessThanOrEqual(22);
-        expect(files['docs/assets/ecosystem.json']).toContain('      "envVars": ["PKINATIVE_JSON", "PKINATIVE_QUIET", "PKINATIVE_PASSWORD", "PKINATIVE_DEBUG", "PKINATIVE_NO_COLOR"],');
+        expect(files['docs/assets/ecosystem.json']).toContain('      "envVars": ["PKINATIVE_JSON", "PKINATIVE_QUIET", "PKINATIVE_DEBUG", "PKINATIVE_PASSWORD", "PKINATIVE_NO_COLOR"],');
         expect(files['docs/assets/ecosystem.json']).toContain('        "describe_engine", "explain_code", "draft_governance_issue", "audit_directory", "create_crl"\n      ],');
         expect(files['docs/assets/ecosystem.json']).not.toContain('\r');
     });
@@ -236,17 +236,17 @@ describe('planSatellites — what it refuses and what it keeps', () => {
             mode: 'degraded',
             lists: Object.fromEntries(Object.entries(cli.lists).filter(([k]) => k !== 'envVars' && k !== 'completionShells' && k !== 'schemaSubjects')),
             counts: Object.fromEntries(Object.entries(cli.counts).filter(([k]) => k !== 'schemaSubjects')),
-            unverified: ['schemaSubjects: not in the manifest', 'envVars, completionShells: contract only', 'releasedOn: 2026-11-28 is the CHANGELOG heading\'s date'],
+            unverified: ['schemaSubjects: not in the manifest', 'envVars, completionShells: contract only', 'releasedOn: 2026-12-19 is the CHANGELOG heading\'s date'],
         };
         const plan = planSatellites(readerOf(TREE), factsOf([degraded]));
         expect(plan.failures).toBe(0);
         expect(levels(plan, 'same')).toEqual(expect.arrayContaining([
-            'docs/assets/ecosystem.json — packages.pkinative-cli.released: kept — the release day is not established (2026-11-28 is unconfirmed) — run with --capture',
+            'docs/assets/ecosystem.json — packages.pkinative-cli.released: kept — the release day is not established (2026-12-19 is unconfirmed) — run with --capture',
             'docs/assets/ecosystem.json — packages.pkinative-cli.envVars: kept — the surface does not establish envVars',
             'docs/assets/ecosystem.json — packages.pkinative-cli.completionShells: kept — the surface does not establish completionShells',
         ]));
         const eco = JSON.parse(applied(plan)['docs/assets/ecosystem.json'] ?? '{}') as typeof ECO;
-        expect(eco.packages['pkinative-cli']).toMatchObject({ version: '1.1.0', released: ECO.packages['pkinative-cli'].released, envVars: ECO.packages['pkinative-cli'].envVars, counts: { commands: 19, schemaSubjects: 12 } });
+        expect(eco.packages['pkinative-cli']).toMatchObject({ version: '1.2.0', released: ECO.packages['pkinative-cli'].released, envVars: ECO.packages['pkinative-cli'].envVars, counts: { commands: 20, schemaSubjects: 12 } });
         // Without a command inventory there is no snapshot to render, and the manifest's groups stay.
         const bare: SatelliteSurface = { ...degraded, structured: {} };
         expect(levels(planSatellites(readerOf(TREE), factsOf([bare])), 'same')).toEqual(expect.arrayContaining([

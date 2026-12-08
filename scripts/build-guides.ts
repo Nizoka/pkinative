@@ -655,7 +655,7 @@ ${edges.map((e) => `  ${e}`).join('\n')}
 ${consumers}
 ${boxes}
   <text class="note" x="${x(5) - W / 2}" y="${consumerTop + 15}">separate packages, pinning</text>
-  <text class="note" x="${x(5) - W / 2}" y="${consumerTop + 33}">pkinative ^1.0.0 from npm</text>
+  <text class="note" x="${x(5) - W / 2}" y="${consumerTop + 33}">pkinative ^1.1.0 from npm</text>
   <text class="note" x="${oid.cx + W / 2 + 12}" y="${oid.top + 15}">imports nothing; only</text>
   <text class="note" x="${oid.cx + W / 2 + 12}" y="${oid.top + 33}">getOidName pulls it in</text>
   <text class="note" x="32" y="${height - 56}">Arrows point at each layer's nearest dependencies; AGENTS.md §Architecture lists every permitted import.</text>
