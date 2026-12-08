@@ -474,6 +474,7 @@ code, pre { font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace; }
 }
 .footer-meta a { color: var(--c-text-muted); }
 .footer-meta a:hover { color: var(--c-text); }
+.footer-meta span a { text-decoration: underline; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; justify-content: flex-end; }
 .footer-links a { color: var(--c-text-muted); white-space: nowrap; }
 .footer-links a:hover { color: var(--c-text); }

@@ -217,7 +217,7 @@ ${GUIDES.map((name) => `            <li><a href="${prefix}guides/${name}.html">$
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka${extra}</span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a>${extra}</span>
         <ul class="footer-links" role="list">
           <li><a href="${prefix}sitemap.xml">Sitemap</a></li>
           <li><a href="${prefix}guides/">All guides</a></li>
@@ -315,12 +315,13 @@ export function itemList(items: readonly Crumb[]): Record<string, unknown> {
     };
 }
 
-/** The publisher every page names: the project, with its logo. */
+/** The publisher every page names: 2x2, under the id its own site gives itself, so that both graphs describe one entity. */
 const PUBLISHER = {
     '@type': 'Organization',
-    name: 'pkinative',
-    url: `${SITE}/`,
-    logo: { '@type': 'ImageObject', url: `${SITE}/assets/logo.svg` },
+    '@id': 'https://2x2.fr/#organization',
+    name: '2x2',
+    url: 'https://2x2.fr/',
+    logo: { '@type': 'ImageObject', url: 'https://2x2.fr/icon-512.png' },
 };
 
 /**

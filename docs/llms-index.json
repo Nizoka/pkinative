@@ -6,8 +6,8 @@
     {
       "url": "llms.txt",
       "description": "The machine-readable documentation index — the entry point.",
-      "bytes": 6897,
-      "approxTokens": 1724
+      "bytes": 7090,
+      "approxTokens": 1773
     },
     {
       "url": "agent-brief.md",
@@ -18,8 +18,8 @@
     {
       "url": "llms-full.txt",
       "description": "llms.txt, the README and every guide in one text.",
-      "bytes": 476396,
-      "approxTokens": 119099
+      "bytes": 476839,
+      "approxTokens": 119210
     },
     {
       "url": "llms-recipes.txt",

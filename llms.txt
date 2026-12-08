@@ -47,3 +47,4 @@ pkinative is the engine; two published satellites, each its own repository and n
 - [Executable recipes](https://pkinative.dev/llms-recipes.txt): every recipe, CI-tested
 - [Documentation index](https://pkinative.dev/llms-index.json): artefacts and guides with sizes and anchors
 - [Source](https://github.com/Nizoka/pkinative): repository, AGENTS.md, CHANGELOG.md, ROADMAP.md
+- [Publisher](https://2x2.fr/en/): 2x2, which publishes pkinative, pdfnative and zipnative under the MIT licence; integration into a product is on a written quote (https://2x2.fr/en/services/)

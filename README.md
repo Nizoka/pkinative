@@ -186,7 +186,7 @@ npm run conformance:fetch && npx tsx scripts/gate.ts --publish --require-all
 
 ## Origin
 
-pkinative grew out of the X.509 and CMS code pdfnative wrote for PDF signatures. An audit found that code useful but not reusable as it stood — a signed-shift length bug, recursion without a bound, extensions silently lost after an `issuerUniqueID`, and pure-JavaScript RSA and ECDSA that are not constant-time. pkinative keeps the ideas, rewrites the parser, and leaves the secret-dependent arithmetic to Web Crypto.
+pkinative grew out of the X.509 and CMS code pdfnative wrote for PDF signatures. An audit found that code useful but not reusable as it stood — a signed-shift length bug, recursion without a bound, extensions silently lost after an `issuerUniqueID`, and pure-JavaScript RSA and ECDSA that are not constant-time. pkinative keeps the ideas, rewrites the parser, and leaves the secret-dependent arithmetic to Web Crypto. It is published by [2x2](https://2x2.fr/en/), as pdfnative and zipnative are.
 
 ## Support the project
 
@@ -196,10 +196,10 @@ pkinative is MIT-licensed and free. Three things fund the time spent on it:
 - **A [Plika](https://plika.app) licence** — the personal-finance application of pkinative's author. It is the purchase of that product, not a donation, and it buys nothing in pkinative: neither support nor priority.
 - **Bitcoin** — `bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk` (native SegWit; the BIP-21 URI and how to check the address are in [SUPPORT.md](SUPPORT.md#bitcoin)).
 
-What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys nothing in pkinative — neither support nor priority. A payment in Bitcoin is not refundable.
+What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys nothing in pkinative — neither support nor priority. A payment in Bitcoin is not refundable. Integrating pkinative into a product is a separate matter, framed by a written quote: [2x2 services](https://2x2.fr/en/services/).
 
 Starring the repository helps too. Where to ask a question, report a bug or write to the project: [SUPPORT.md](SUPPORT.md).
 
 ## License
 
-[MIT](LICENSE) © Nizoka — Plika
+[MIT](LICENSE) © Nizoka — Plika. Published by [2x2](https://2x2.fr/en/).
