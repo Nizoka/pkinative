@@ -74,7 +74,18 @@ export function checkFunding(input: FundingInputs): FundingFinding[] {
         if (url !== BITCOIN_ANCHOR && !input.support.includes(url)) out.push({ file: 'SUPPORT.md', message: `does not link ${url}` });
         if (!input.landing.includes(url)) out.push({ file: 'docs/index.html', message: `does not link ${url}` });
     }
-    // A Plika licence is a purchase, not a channel of the manifest: only the sponsors page is required there.
-    if (!input.fundingJson.includes(SPONSORS)) out.push({ file: 'funding.json', message: `does not name ${SPONSORS}` });
+    // A Plika licence is a purchase, not a channel of the manifest: only the sponsors page is required there,
+    // as the exact address of one channel — the manifest is read as JSON, not searched as text.
+    if (!channelAddresses(input.fundingJson).some((address) => address === SPONSORS)) out.push({ file: 'funding.json', message: `does not name ${SPONSORS}` });
     return out;
+}
+
+/** The `funding.channels[].address` values of a fundingjson.org manifest; none when it is not one. */
+function channelAddresses(manifest: string): unknown[] {
+    try {
+        const channels = (JSON.parse(manifest) as { funding?: { channels?: unknown } } | null)?.funding?.channels;
+        return Array.isArray(channels) ? channels.map((channel: { address?: unknown } | null) => channel?.address) : [];
+    } catch {
+        return [];
+    }
 }
