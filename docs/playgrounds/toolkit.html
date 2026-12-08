@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PKI toolkit — pkinative playground</title>
-  <meta name="description" content="Five PKI tools running the published pkinative build in your browser: PEM, DER, hex and base64 conversion, an OID resolver, fingerprints and key identifiers, CSR, CRL and OCSP inspection, and a full chain verdict with every reason code.">
+  <meta name="description" content="Five PKI tools running the published pkinative build in your browser: PEM, DER, hex and base64 conversion, an OID resolver, fingerprints and key identifiers, an inspector for requests, CRLs, OCSP and attribute certificates, and a full chain verdict with every reason code.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#2563eb">
   <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://pkinative.dev/playgrounds/toolkit.html">
   <meta property="og:title" content="PKI toolkit — pkinative playground">
-  <meta property="og:description" content="Convert PEM, resolve OIDs, fingerprint keys, inspect CSRs, CRLs and OCSP responses, and verify a chain — in your browser, on the published build. Nothing is uploaded.">
+  <meta property="og:description" content="Convert PEM, resolve OIDs, fingerprint keys, inspect requests, CRLs, OCSP and attribute certificates, and verify a chain — in your browser, on the published build. Nothing is uploaded.">
   <meta property="og:image" content="https://pkinative.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -59,7 +59,7 @@
         "@id": "https://pkinative.dev/playgrounds/toolkit.html",
         "url": "https://pkinative.dev/playgrounds/toolkit.html",
         "name": "PKI toolkit — pkinative playground",
-        "description": "Five PKI tools running the published pkinative build in your browser: PEM, DER, hex and base64 conversion, an OID resolver, fingerprints and key identifiers, CSR, CRL and OCSP inspection, and a full chain verdict with every reason code.",
+        "description": "Five PKI tools running the published pkinative build in your browser: PEM, DER, hex and base64 conversion, an OID resolver, fingerprints and key identifiers, an inspector for requests, CRLs, OCSP and attribute certificates, and a full chain verdict with every reason code.",
         "inLanguage": "en",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any (browser-based)",
@@ -70,9 +70,15 @@
           "priceCurrency": "USD"
         },
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://2x2.fr/#organization",
+          "name": "2x2",
+          "url": "https://2x2.fr/"
         },
         "isPartOf": {
           "@type": "WebSite",
@@ -126,7 +132,7 @@
         <li><a href="#convert">PEM, DER, hexadecimal and base64</a></li>
         <li><a href="#oid">OID resolver</a></li>
         <li><a href="#fingerprint">Fingerprints and key identifiers</a></li>
-        <li><a href="#inspect">Requests, revocation lists and OCSP responses</a></li>
+        <li><a href="#inspect">Requests, revocation lists, OCSP messages and attribute certificates</a></li>
         <li><a href="#chain">Chain verdict</a></li>
       </ul>
     </div>
@@ -194,9 +200,11 @@
     <div id="fp-output"></div>
 
     <div class="guide-content">
-      <h2 id="inspect">Requests, revocation lists and OCSP responses</h2>
-      <p>Drop or paste a certification request, a CRL or an OCSP response, in DER or PEM. The kind is read from the PEM label, or tried in that order: <code>parseCertificationRequest</code> then <code>verifyCertificationRequest</code>, <code>parseCertificateList</code> with <code>findRevocation</code> and <code>verifyCrlSignature</code>, <code>parseOcspResponse</code> with <code>verifyOcspSignature</code>.</p>
+      <h2 id="inspect">Requests, revocation lists, OCSP messages and attribute certificates</h2>
+      <p>Drop or paste a certification request, a CRL, an OCSP response, an attribute certificate, an OCSP request or a time-stamp request, in DER or PEM. The kind is read from the PEM label, or tried in that order: <code>parseCertificationRequest</code> then <code>verifyCertificationRequest</code>, <code>parseCertificateList</code> with <code>findRevocation</code> and <code>verifyCrlSignature</code>, <code>parseOcspResponse</code> with <code>verifyOcspSignature</code>, <code>parseAttributeCertificate</code> with <code>verifyAttributeCertificateSignature</code>, <code>parseOcspRequest</code>, <code>parseTimeStampRequest</code>.</p>
       <p>No request at hand? <strong>Make a CSR</strong> asks this page — not pkinative — to generate an ephemeral ECDSA P-256 key pair with <code>crypto.subtle.generateKey</code>. pkinative never generates keys: it receives the non-extractable private <code>CryptoKey</code> and passes it to Web Crypto to sign, inside <code>createCertificationRequest</code>. The key exists in this tab only and is gone when you leave it.</p>
+      <p><strong>Make an OCSP request</strong> and <strong>Make a time-stamp request</strong> call the engine's own writers and read the result back: <code>createOcspRequest</code> for the R12 sample under ISRG Root X1, with a SHA-256 CertID, and <code>createTimeStampRequest</code> over the SHA-256 that <code>computeFingerprint</code> gives of one sentence. Each carries a nonce this page draws with <code>crypto.getRandomValues</code> — pkinative generates no randomness.</p>
+      <p><strong>Make an attribute certificate</strong> is different, and says so: pkinative reads an RFC 5755 attribute certificate and checks its signature, but it has no attribute-certificate writer. This page assembles the sample itself, from the engine's public structural encoders (<code>attribute-certificate.js</code>). It generates two ephemeral key pairs, has <code>createCertificate</code> write a self-signed certificate for an AC issuer and one for a holder, encodes a role for that holder, and signs the result with <code>crypto.subtle.sign</code> and the issuer's key. The issuer certificate is added to the issuer picker below and selected, so <code>verifyAttributeCertificateSignature</code> checks the signature against it; pick another issuer to see it fail. A valid signature is not a valid attribute certificate: RFC 5755 §5 validation is the caller's.</p>
     </div>
     <div class="pg-toolbar">
       <label class="sr-only" for="csr-cn">Common name for the generated request</label>
@@ -208,20 +216,28 @@
         <option value="csr">Kind: certification request (RFC 2986)</option>
         <option value="crl">Kind: CRL (RFC 5280 §5)</option>
         <option value="ocsp">Kind: OCSP response (RFC 6960)</option>
+        <option value="acert">Kind: attribute certificate (RFC 5755)</option>
+        <option value="ocspreq">Kind: OCSP request (RFC 6960)</option>
+        <option value="tsq">Kind: time-stamp request (RFC 3161)</option>
       </select>
     </div>
+    <div class="pg-toolbar">
+      <button class="btn btn-secondary" id="acert-make" type="button">Make an attribute certificate</button>
+      <button class="btn btn-secondary" id="ocspreq-make" type="button">Make an OCSP request</button>
+      <button class="btn btn-secondary" id="tsq-make" type="button">Make a time-stamp request</button>
+    </div>
     <div class="pg-drop" id="insp-drop" tabindex="0" role="button" aria-describedby="insp-drop-hint">
-      <p id="insp-drop-hint">Drop a .csr, .crl, .der or .pem file here, or press Enter to choose one. It is read in this tab only.</p>
+      <p id="insp-drop-hint">Drop a .csr, .crl, .tsq, .der or .pem file here, or press Enter to choose one. It is read in this tab only.</p>
     </div>
     <label class="sr-only" for="insp-file">Choose a file to inspect</label>
     <input id="insp-file" type="file" hidden>
-    <label class="sr-only" for="insp-input">Request, CRL or OCSP response in PEM, hexadecimal or base64</label>
+    <label class="sr-only" for="insp-input">Request, CRL, OCSP message or attribute certificate in PEM, hexadecimal or base64</label>
     <textarea class="pg-input" id="insp-input" spellcheck="false" autocomplete="off" aria-describedby="insp-status"
       placeholder="-----BEGIN CERTIFICATE REQUEST-----&#10;MIIB…&#10;-----END CERTIFICATE REQUEST-----"></textarea>
     <div class="pg-toolbar">
       <label class="sr-only" for="insp-issuer">Issuer to check the signature against</label>
       <select class="pg-picker" id="insp-issuer">
-        <option value="">CRL or OCSP signature: do not check</option>
+        <option value="">CRL, OCSP response or attribute certificate signature: do not check</option>
       </select>
       <label class="sr-only" for="insp-serial">Serial number to look up in a CRL</label>
       <input class="pg-picker" id="insp-serial" type="text" spellcheck="false" autocomplete="off" placeholder="Serial to look up in a CRL (hexadecimal)">
@@ -270,7 +286,7 @@
       <ul>
         <li><a href="../guides/use-cases.html#pin-a-public-key-not-a-certificate">Pin a public key, not a certificate</a> and <a href="../guides/use-cases.html#validate-a-chain-and-get-told-everything-that-is-wrong-with-it">validate a chain</a> — the same calls, in TypeScript</li>
         <li><a href="../guides/use-cases.html#ask-a-revocation-list-about-one-certificate">Ask a revocation list about one certificate</a> and <a href="../guides/use-cases.html#ask-a-responder-instead-of-downloading-a-list">ask a responder</a></li>
-        <li><a href="../guides/cli.html">The CLI</a> does all five from a shell — <code>pkinative pem</code>, <code>oid</code>, <code>fingerprint</code>, <code>csr</code>, <code>crl</code>, <code>ocsp</code>, <code>chain verify</code> — and the <a href="./cli.html">command builder</a> writes the line; its <a href="../guides/use-cases-cli.html">use cases</a> run them in CI</li>
+        <li><a href="../guides/cli.html">The CLI</a> does all five from a shell — <code>pkinative pem</code>, <code>oid</code>, <code>fingerprint</code>, <code>csr</code>, <code>acert</code>, <code>crl</code>, <code>ocsp</code>, <code>tsp</code>, <code>chain verify</code> — and the <a href="./cli.html">command builder</a> writes the line; its <a href="../guides/use-cases-cli.html">use cases</a> run them in CI</li>
         <li><a href="../guides/errors.html">The errors guide</a> reads every refusal code, diagnostic and reason</li>
       </ul>
     </div>
@@ -332,7 +348,7 @@
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka · engine: <span id="engine-source">loading…</span></span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a> · engine: <span id="engine-source">loading…</span></span>
         <ul class="footer-links" role="list">
           <li><a href="../sitemap.xml">Sitemap</a></li>
           <li><a href="../guides/">All guides</a></li>

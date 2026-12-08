@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Versions below 1.0.0 were never tagged or published; `0.0.1` on npm is the name reservation.
 
+## [Unreleased]
+
+### Security
+
+- **chore(deps-dev): three critical advisories against `cross-spawn` closed** — `cross-spawn` 7.1.2 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f: command and argument injection on Windows), reached through eslint; and typescript-eslint 8.75.0 brings `minimatch` 11.0.12 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, moderate). All development-only: the published package has no dependency. `npm audit` reports no vulnerability.
+
+### Documentation
+
+- **docs(satellites): pkinative-cli 1.1.0 and pkinative-mcp 1.1.0 on the site.** The two satellites, published on 2026-11-29 and 2026-12-05 and pinning `pkinative ^1.1.0`, are recorded in `docs/assets/ecosystem.json` by `npm run satellites:sync`, which read each package's `docs/assets/surface.json` for the first time (contract mode). pkinative-cli has 19 commands and 57 invocations — `acert inspect`, `acert verify-signature`, `ocsp inspect-request` and `tsp inspect-request` are new — and pkinative-mcp has 38 tools, `inspect_attribute_certificate`, `verify_attribute_certificate_signature`, `inspect_ocsp_request` and `inspect_timestamp_request` being new. The CLI and MCP guides document them; the capability matrix of `docs/data/surfaces.json` and of the choosing guide has no `pending` row left, and gains the attribute-certificate row the guide lacked; each use-case guide gains a fifth case with its diagram; and every output the guides quote was replayed against both programs at their 1.1.0 tags — which corrected the server's error example in the errors guide.
+- **docs(playgrounds): attribute certificates, OCSP requests and time-stamp requests in the browser.** The MCP tool explorer has a card for each new tool, the PKI toolkit reads the three structures and makes one of each, and the CLI command builder has a preset for each new command line. pkinative has no attribute-certificate writer: the page assembles its sample from the engine's structural encoders (`docs/playgrounds/attribute-certificate.js`) and says so.
+- **docs(funding): Bitcoin as a third way to fund the project**, beside GitHub Sponsors and a Plika licence: one native SegWit address, in `README.md`, `SUPPORT.md` (with its BIP-21 URI) and a new `funding.json` (fundingjson.org), with `.github/FUNDING.yml` and `package.json` linking to `SUPPORT.md#bitcoin`. What GitHub Sponsors or Bitcoin brings is business income of 2x2, the publisher, not a donation: no tax receipt, and no support, priority or response time — the only counterparts are those the GitHub Sponsors page describes. `ROADMAP.md` no longer lists sponsoring among the ways to influence the roadmap. A new verify-docs rule, `funding`, ported from the satellites and extended to the landing page, holds the six places that name a channel to the same ones and the address to its bech32 checksum.
+- **docs(site): pkinative names its publisher.** 2x2, which publishes pkinative, pdfnative and zipnative, is named where a reader looks for who publishes: the footer of every page of pkinative.dev, the README (Origin, Support the project, License), `SUPPORT.md` and `llms.txt`, with the 2x2 services page for an integration on a written quote. In the structured data, the site, the library, both satellites and every guide name `https://2x2.fr/#organization` as `publisher` — the id 2x2.fr gives itself, so both graphs describe one entity; the author stays Nizoka, now modelled as a person.
+
 ## [1.1.0] – 2026-11-24
 
 ### Security

@@ -16,7 +16,7 @@
 
   <rect width="960" height="560" fill="#F8FAFC"/>
   <text x="480" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">A CI gate on a certificate chain and its expiry</text>
-  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">pkinative chain verify … --at "$AT" --json --summary — one verdict, one envelope, one exit code (pkinative-cli 1.0.0)</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">pkinative chain verify … --at "$AT" --json --summary — one verdict, one envelope, one exit code (pkinative-cli 1.1.0)</text>
 
   <!-- Inputs -->
   <rect x="40" y="100" width="200" height="180" rx="10" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.25"/>

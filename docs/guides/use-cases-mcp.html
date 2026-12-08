@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCP use cases — pkinative</title>
-  <meta name="description" content="Four conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, and opening keys without leaking a byte.">
+  <meta name="description" content="Five conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, opening keys without leaking a byte, and reading a request or an attribute certificate.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#2563eb">
   <meta property="og:type" content="article">
@@ -12,13 +12,13 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://pkinative.dev/guides/use-cases-mcp.html">
   <meta property="og:title" content="MCP use cases — pkinative">
-  <meta property="og:description" content="Four conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, and opening keys without leaking a byte.">
+  <meta property="og:description" content="Five conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, opening keys without leaking a byte, and reading a request or an attribute certificate.">
   <meta property="og:image" content="https://pkinative.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MCP use cases — pkinative">
-  <meta name="twitter:description" content="Four conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, and opening keys without leaking a byte.">
+  <meta name="twitter:description" content="Five conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, opening keys without leaking a byte, and reading a request or an attribute certificate.">
   <meta name="twitter:image" content="https://pkinative.dev/assets/og-image.png">
   <link rel="canonical" href="https://pkinative.dev/guides/use-cases-mcp.html">
   <link rel="alternate" hreflang="en" href="https://pkinative.dev/guides/use-cases-mcp.html">
@@ -59,20 +59,21 @@
       {
         "@type": "TechArticle",
         "headline": "MCP use cases",
-        "description": "Four conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, and opening keys without leaking a byte.",
+        "description": "Five conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, opening keys without leaking a byte, and reading a request or an attribute certificate.",
         "inLanguage": "en",
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
         },
         "publisher": {
           "@type": "Organization",
-          "name": "pkinative",
-          "url": "https://pkinative.dev/",
+          "@id": "https://2x2.fr/#organization",
+          "name": "2x2",
+          "url": "https://2x2.fr/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://pkinative.dev/assets/logo.svg"
+            "url": "https://2x2.fr/icon-512.png"
           }
         },
         "image": "https://pkinative.dev/assets/og-image.png",
@@ -116,9 +117,9 @@
     <article id="guide-content" class="guide-content" data-md="use-cases-mcp.md" data-prerendered="true">
 <h1 id="mcp-use-cases">MCP use cases</h1>
 <blockquote>
-<p><strong>Four conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, and opening keys without leaking a byte.</strong></p>
+<p><strong>Five conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, opening keys without leaking a byte, and reading a request or an attribute certificate.</strong></p>
 </blockquote>
-<p>pkinative-mcp 1.0.0 ships an <code>examples/</code> directory of executable tool calls that its test suite runs against the server, and seven prompts, five of which are PKI recipes naming the tools in order. Each case below follows one prompt, with the calls taken from those examples. The examples address the test PKI as <code>fixtures/…</code> inside the sandbox (<code>PKINATIVE_MCP_OUTPUT_DIR</code>), where their runner copies it; <code>test-only-password</code> is that PKI&#39;s published password. Every payload is a <code>tools/call</code> request&#39;s <code>params</code>, every result was printed by the 1.0.0 server, and the tools and their inputs are documented in the <a href="mcp.html">MCP guide</a>.</p>
+<p>pkinative-mcp 1.1.0 ships an <code>examples/</code> directory of executable tool calls that its test suite runs against the server, and seven prompts, five of which are PKI recipes naming the tools in order. Cases 1 to 4 each follow one prompt, with the calls taken from those examples; Case 5 follows no prompt and takes one example for each tool pkinative-mcp 1.1.0 added. The examples address the test PKI as <code>fixtures/…</code> inside the sandbox (<code>PKINATIVE_MCP_OUTPUT_DIR</code>), where their runner copies it; <code>test-only-password</code> is that PKI&#39;s published password. Every payload is a <code>tools/call</code> request&#39;s <code>params</code>, every result was printed by the 1.1.0 server, and the tools and their inputs are documented in the <a href="mcp.html">MCP guide</a>.</p>
 <h2 id="case-1--an-agent-triages-a-failing-tls-chain">Case 1 — An agent triages a failing TLS chain <a class="heading-anchor" href="#case-1--an-agent-triages-a-failing-tls-chain" aria-label="Link to this section">#</a></h2>
 <p>A user pastes a server certificate and says their TLS client rejects it. The <code>verify_before_trust</code> prompt gives the agent the order: describe the certificate, then ask for the verdict at a pinned instant, then bring revocation evidence — and branch on <code>reasons[].code</code>, never on message text.</p>
 <p><a class="guide-diagram" href="../assets/use-case-mcp-chain-triage.svg" target="_blank" rel="noopener"><img src="../assets/use-case-mcp-chain-triage.svg" alt="Architecture: following the verify_before_trust prompt, an MCP agent asks pkinative-mcp to describe a rejected server certificate with inspect_certificate, then for the RFC 5280 verdict with verify_certificate_chain at a pinned instant for a host and serverAuth. The engine answers valid false with reason codes, never isError, and each code picks the next call, from build_certificate_path to revocation evidence. Guarantee: branch on codes, not message text; nothing is fetched. Limits: a missing intermediate or root is asked of the user, and the verdict is relative to the anchors named."></a></p>
@@ -275,6 +276,34 @@
 </tr>
 </tbody></table>
 <p><strong>Passwords.</strong> A <code>password</code> input lands in the host&#39;s transcript; <code>PKINATIVE_MCP_PASSWORD</code>, set in the server&#39;s environment by the operator, does not. Never both — that is <code>VALIDATION_ERROR</code>. A call carrying a password is never cached, and the value is never echoed, logged or served. <strong>Limits:</strong> key-bearing files (<code>.key .p8 .p12 .pfx</code>) in the sandbox may be named by any <code>path</code> input — no tool returns their key bytes — but are never written (a converted PKCS#12 comes from OpenSSL), never listed and never served as resources.</p>
+<h2 id="case-5--reading-a-request-and-an-attribute-certificate">Case 5 — Reading a request and an attribute certificate <a class="heading-anchor" href="#case-5--reading-a-request-and-an-attribute-certificate" aria-label="Link to this section">#</a></h2>
+<p>An agent in front of a responder, a time-stamping authority or an authorisation service is handed bytes it did not write: an OCSP request, a time-stamp request, an attribute certificate. Since pkinative-mcp 1.1.0, four read-only tools say what those bytes ask or assert before anything answers them — and the same tools read back a request the agent has just built.</p>
+<p><a class="guide-diagram" href="../assets/use-case-mcp-read-requests.svg" target="_blank" rel="noopener"><img src="../assets/use-case-mcp-read-requests.svg" alt="Architecture: an MCP agent handed an OCSP request, a time-stamp request or an attribute certificate picks among four read-only pkinative-mcp tools. inspect_ocsp_request and inspect_timestamp_request read what a request asks, from each CertID and the nonce to the imprint, the policy and certReq; inspect_attribute_certificate reads the holder, the issuer, the validity, the attributes and the extensions of an RFC 5755 attribute certificate, and verify_attribute_certificate_signature checks its signature against the AC issuer&#39;s certificate. The engine reads and answers nothing. Limits: the signature of a signed OCSP request is exposed, not verified; no response, token or RFC 5755 §5 verdict is produced."></a></p>
+<p><strong>Read an OCSP request.</strong> <code>request</code> and <code>attributeCertificate</code> take the PKI input form of the other tools — <code>{ path }</code>, <code>{ pem }</code> or <code>{ derBase64 }</code> — so a request <code>create_ocsp_request</code> has just returned can be read back from its base64. The test PKI&#39;s own request, in summary:</p>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;inspect_ocsp_request&quot;, &quot;arguments&quot;: { &quot;request&quot;: { &quot;path&quot;: &quot;fixtures/leaf.ocsp-req.der&quot; }, &quot;verbosity&quot;: &quot;summary&quot; } }
+</code></pre>
+<pre><code class="language-json">{&quot;requestCount&quot;:1,&quot;serials&quot;:[&quot;1001&quot;],&quot;certIdHexes&quot;:[&quot;3057300d0609608648016503040201050004206445323505d6fdd731e1330cfe6724f37cef7f6086d287b50353561b96e64e1904201c0b32ab5ee79c8e1de725b94e5ef34ce779d13fef4d97c290fe5931cc4c47c402021001&quot;],&quot;nonceHex&quot;:&quot;1538349c433373ed058c291909df5b3e&quot;,&quot;signed&quot;:false,&quot;diagnosticCount&quot;:0}
+</code></pre>
+<p><code>certIdHexes</code> is the handle to compare with what <code>create_ocsp_request</code> wrote and what <code>check_ocsp_status</code> is asked about.</p>
+<p>The engine reads each CertID with its encoded bytes, the requestor, the extensions and the nonce. The nonce of a request read back is 1 to 128 octets (RFC 9654 §2.1, which obsoletes RFC 8954) — <code>create_ocsp_request</code> itself still writes 1 to 32, the most a responder written to RFC 8954 accepts; one outside 1 to 128 is returned as it is and reported, because refusing it is the responder&#39;s duty and the reader is not the responder. The signature of a signed request is exposed, not verified.</p>
+<p><strong>Read a time-stamp request</strong> — the message imprint and its hash algorithm, the policy, the nonce, <code>certReq</code> and the extensions, an extension the engine does not recognise kept:</p>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;inspect_timestamp_request&quot;, &quot;arguments&quot;: { &quot;request&quot;: { &quot;path&quot;: &quot;fixtures/content.tsq&quot; }, &quot;verbosity&quot;: &quot;summary&quot; } }
+</code></pre>
+<pre><code class="language-json">{&quot;hashAlgorithm&quot;:&quot;sha256&quot;,&quot;imprintAlgorithm&quot;:&quot;SHA-256&quot;,&quot;imprintHex&quot;:&quot;b1a1c762480b580288e0737422f01130e824c8014422371ae571880dfc642533&quot;,&quot;policy&quot;:null,&quot;nonce&quot;:&quot;672214778591974456&quot;,&quot;certReq&quot;:true,&quot;diagnosticCount&quot;:0}
+</code></pre>
+<p><code>inspect_timestamp_request</code> has no <code>encodingRules</code> input: the engine reads a time-stamp request as DER, whatever is asked. Whether a token answers the request is for <code>verify_timestamp</code> to decide, from the same bytes passed as its <code>request</code>.</p>
+<p><strong>Read an attribute certificate, then check who signed it.</strong> Both tools read the PEM label <code>ATTRIBUTE CERTIFICATE</code>:</p>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;inspect_attribute_certificate&quot;, &quot;arguments&quot;: { &quot;attributeCertificate&quot;: { &quot;path&quot;: &quot;fixtures/acert.pem&quot; }, &quot;verbosity&quot;: &quot;summary&quot; } }
+</code></pre>
+<pre><code class="language-json">{&quot;serialNumberHex&quot;:&quot;4001&quot;,&quot;holderString&quot;:&quot;certificate 1001 of CN=Test Intermediate CA,O=pkinative-cli test,C=FR&quot;,&quot;issuerString&quot;:&quot;CN=Test Ed25519 Root,O=pkinative-cli test,C=FR&quot;,&quot;notBefore&quot;:&quot;2026-01-01T00:00:00.000Z&quot;,&quot;notAfter&quot;:&quot;2046-01-01T00:00:00.000Z&quot;,&quot;attributeOids&quot;:[&quot;2.5.4.72&quot;],&quot;extensionOids&quot;:[&quot;2.5.29.56&quot;],&quot;diagnosticCount&quot;:0}
+</code></pre>
+<pre><code class="language-json">{ &quot;name&quot;: &quot;verify_attribute_certificate_signature&quot;, &quot;arguments&quot;: { &quot;attributeCertificate&quot;: { &quot;path&quot;: &quot;fixtures/acert.der&quot; }, &quot;issuer&quot;: { &quot;path&quot;: &quot;fixtures/ed25519.crt.pem&quot; } } }
+</code></pre>
+<pre><code class="language-json">{&quot;valid&quot;:true,&quot;reasons&quot;:[],&quot;scope&quot;:&quot;signature-only&quot;,&quot;notChecked&quot;:[&quot;the issuer&#39;s certification path to a trust anchor (verify_certificate_chain on issuer)&quot;,&quot;the validity period at the evaluation instant (validity.notBefore / notAfter of inspect_attribute_certificate)&quot;,&quot;the binding of the holder to the entity presenting the attribute certificate&quot;,&quot;the targeting check (targetInformation)&quot;,&quot;the revocation status of the attribute certificate&quot;,&quot;that the issuer certificate is not a CA certificate (RFC 5755 §4.5)&quot;],&quot;issuerSubject&quot;:&quot;CN=Test Ed25519 Root,O=pkinative-cli test,C=FR&quot;,&quot;attributeCertificate&quot;:{&quot;serialNumber&quot;:&quot;4001&quot;,&quot;holder&quot;:&quot;certificate 1001 of CN=Test Intermediate CA,O=pkinative-cli test,C=FR&quot;,&quot;issuer&quot;:&quot;CN=Test Ed25519 Root,O=pkinative-cli test,C=FR&quot;,&quot;notBefore&quot;:&quot;2026-01-01T00:00:00.000Z&quot;,&quot;notAfter&quot;:&quot;2046-01-01T00:00:00.000Z&quot;},&quot;diagnostics&quot;:[],&quot;diagnosticCounts&quot;:{}}
+</code></pre>
+<p>The engine decodes the holder, the issuer, the validity, the six attributes of RFC 5755 §4.4 — role, group, clearance, access identity, charging identity, service authentication — and the three extensions only an attribute certificate carries (<code>targetInformation</code>, <code>auditIdentity</code>, <code>noRevAvail</code>); what the profile forbids and its ASN.1 module admits is a diagnostic. The second call answers one question: did the key of <code>issuer</code> sign this attribute certificate. It is the engine&#39;s check for certificates and CRLs, with the same algorithm-match rule and the same SHA-1 refusal. <code>scope</code> and <code>notChecked[]</code> say in the result itself what the answer does not cover. Against a certificate that did not issue it, the same call is a negative verdict, not an error — in summary, <code>{&quot;valid&quot;:false,&quot;reasonCodes&quot;:[&quot;PKI_REASON_SIGNATURE_INVALID&quot;],&quot;scope&quot;:&quot;signature-only&quot;,…}</code> with <code>isError</code> false — and <code>issuer</code> is required: without it the call is <code>VALIDATION_ERROR</code>.</p>
+<p><strong>What goes wrong, and how it says so.</strong> <code>PKI_X509_STRUCTURE_INVALID</code> and <code>PKI_X509_VERSION_INVALID</code> may also come from the attribute-certificate reader, which refuses a version other than v2. <code>PKI_X509_ATTRIBUTE_MALFORMED</code> — an attribute of §4.4 whose value does not match its syntax — is the engine&#39;s code and passes through verbatim: it is not one of the codes the server raises itself.</p>
+<p><strong>Limits.</strong> All four describe, and none answers: the server builds no OCSP response and issues no time-stamp token. The signature of a signed OCSP request is exposed, not verified. A signature that verifies says the issuer&#39;s key signed the attribute certificate, nothing more: RFC 5755 §5 validation — the issuer&#39;s own certificate path (<code>verify_certificate_chain</code>), the validity at your instant, the holder binding, targeting and revocation — is the caller&#39;s composition (<a href="../adr/0028-attribute-certificates-are-read-not-judged.md">ADR 0028</a>).</p>
 <h2 id="see-also">See also <a class="heading-anchor" href="#see-also" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><a href="mcp.html">MCP guide</a> — every tool, prompt, variable and error code.</li>
@@ -341,7 +370,7 @@
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka</span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a></span>
         <ul class="footer-links" role="list">
           <li><a href="../sitemap.xml">Sitemap</a></li>
           <li><a href="../guides/">All guides</a></li>

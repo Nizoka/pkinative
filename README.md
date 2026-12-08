@@ -30,7 +30,7 @@ The JavaScript ecosystem parses certificates with node-forge, pkijs, asn1js and 
 - **Verdicts that explain themselves.** A chain, a signed message, a timestamp or a PKCS#12 file comes back as a report carrying every reason it was refused, each a stable code with its clause, never an exception for a problem with what is being judged: only a call that is itself wrong throws.
 - **No cryptography it should not own.** pkinative never implements signing, key generation or arithmetic on secret material; every signature is created and verified through Web Crypto, with your key.
 - **Held to external corpora.** A blocking conformance gate runs x509-limbo, Wycheproof and NIST PKITS, pinned by commit and checksum, holds the parser to the pinned text of RFC 5280 clause by clause, and cross-checks the serial number, validity, CA flag and fingerprint of every parsed certificate against OpenSSL.
-- **Agent-pilotable.** Machine-readable error codes, a diagnostics channel, [`llms.txt`](llms.txt), a generated [API manifest](docs/assets/api.json), and a human-in-the-loop AI governance policy. Beyond the library, the MCP server gives an assistant 34 typed tools and seven prompts, and the CLI a `--json` contract whose 13 error classes carry pkinative's codes verbatim.
+- **Agent-pilotable.** Machine-readable error codes, a diagnostics channel, [`llms.txt`](llms.txt), a generated [API manifest](docs/assets/api.json), and a human-in-the-loop AI governance policy. Beyond the library, the MCP server gives an assistant 38 typed tools and seven prompts, and the CLI a `--json` contract whose 13 error classes carry pkinative's codes verbatim.
 
 ## How it compares
 
@@ -66,7 +66,7 @@ gh attestation verify pkinative-1.1.0.tgz --repo Nizoka/pkinative   # optional: 
 
 A plain git install (`github:Nizoka/pkinative#v1.0.0`) does not work: `dist/` is not committed. Every runtime runs the same build; the package has `browser`, `import` and `require` conditions and no runtime dependency.
 
-From a shell, or from an AI assistant, without writing code — each satellite is its own package, pinning `pkinative ^1.0.0`:
+From a shell, or from an AI assistant, without writing code — each satellite is its own package, pinning `pkinative ^1.1.0`:
 
 ```bash
 npm install --global pkinative-cli   # the `pkinative` command; then `pkinative doctor`
@@ -163,10 +163,10 @@ No runtime dependency. No TypeScript implementation of signing, key generation o
 | Package | Purpose | Status |
 |---|---|---|
 | [`pkinative`](https://www.npmjs.com/package/pkinative) | the engine (this repository) — zero runtime dependencies, every runtime with Web Crypto | 1.1.0 |
-| [`pkinative-cli`](https://github.com/Nizoka/pkinative-cli) | command line (`npm install --global pkinative-cli`, binary `pkinative`) — 18 commands, 53 invocations, a `--json` envelope whose 13 error classes carry pkinative's `PKI_*` codes verbatim, JSON Schemas, shell completion; the filesystem and the process the engine refuses to own ([guide](docs/guides/cli.md)) | 1.0.0 |
-| [`pkinative-mcp`](https://github.com/Nizoka/pkinative-mcp) | Model Context Protocol server (`npx -y pkinative-mcp`) — 34 tools, seven prompts, sandboxed file resources, stdio and Streamable HTTP; no network call and no key byte returned, ever ([guide](docs/guides/mcp.md)) | 1.0.0 |
+| [`pkinative-cli`](https://github.com/Nizoka/pkinative-cli) | command line (`npm install --global pkinative-cli`, binary `pkinative`) — 19 commands, 57 invocations, a `--json` envelope whose 13 error classes carry pkinative's `PKI_*` codes verbatim, JSON Schemas, shell completion; the filesystem and the process the engine refuses to own ([guide](docs/guides/cli.md)) | 1.1.0 |
+| [`pkinative-mcp`](https://github.com/Nizoka/pkinative-mcp) | Model Context Protocol server (`npx -y pkinative-mcp`) — 38 tools, seven prompts, sandboxed file resources, stdio and Streamable HTTP; no network call and no key byte returned, ever ([guide](docs/guides/mcp.md)) | 1.1.0 |
 
-Both satellites pin `pkinative ^1.0.0` in their `dependencies`, vendor its registries at the tag, and implement no cryptography of their own — beyond the engine, they call `node:crypto` only for randomness — serials, nonces and, in the CLI, the temporary file behind `--overwrite` — and the public key of a plain PKCS#8 signer and, in the MCP server, for SHA-256 — the digest of each returned artefact and the cache keys — and a constant-time token check. The engine stays dependency-free by exiling the shell and the protocol to separate repositories — the pdfnative ecosystem pattern. [docs/guides/choose.md](docs/guides/choose.md#choosing-your-surface) says which surface fits which job; versions and inventories are recorded once, in [docs/assets/ecosystem.json](docs/assets/ecosystem.json), and policed by `npm run verify:docs`. The [playgrounds](https://pkinative.dev/playgrounds/) run the library in a browser tab and build CLI command lines and MCP tool calls.
+Both satellites pin `pkinative ^1.1.0` in their `dependencies`, vendor its registries at the tag, and implement no cryptography of their own — beyond the engine, they call `node:crypto` only for randomness — serials, nonces and, in the CLI, the temporary file behind `--overwrite` — and the public key of a plain PKCS#8 signer and, in the MCP server, for SHA-256 — the digest of each returned artefact and the cache keys — and a constant-time token check. The engine stays dependency-free by exiling the shell and the protocol to separate repositories — the pdfnative ecosystem pattern. [docs/guides/choose.md](docs/guides/choose.md#choosing-your-surface) says which surface fits which job; versions and inventories are recorded once, in [docs/assets/ecosystem.json](docs/assets/ecosystem.json), and policed by `npm run verify:docs`. The [playgrounds](https://pkinative.dev/playgrounds/) run the library in a browser tab and build CLI command lines and MCP tool calls.
 
 The *native* family:
 
@@ -186,17 +186,20 @@ npm run conformance:fetch && npx tsx scripts/gate.ts --publish --require-all
 
 ## Origin
 
-pkinative grew out of the X.509 and CMS code pdfnative wrote for PDF signatures. An audit found that code useful but not reusable as it stood — a signed-shift length bug, recursion without a bound, extensions silently lost after an `issuerUniqueID`, and pure-JavaScript RSA and ECDSA that are not constant-time. pkinative keeps the ideas, rewrites the parser, and leaves the secret-dependent arithmetic to Web Crypto.
+pkinative grew out of the X.509 and CMS code pdfnative wrote for PDF signatures. An audit found that code useful but not reusable as it stood — a signed-shift length bug, recursion without a bound, extensions silently lost after an `issuerUniqueID`, and pure-JavaScript RSA and ECDSA that are not constant-time. pkinative keeps the ideas, rewrites the parser, and leaves the secret-dependent arithmetic to Web Crypto. It is published by [2x2](https://2x2.fr/en/), as pdfnative and zipnative are.
 
 ## Support the project
 
-pkinative is MIT-licensed and free. Two things fund the time spent on it:
+pkinative is MIT-licensed and free. Three things fund the time spent on it:
 
 - **[GitHub Sponsors](https://github.com/sponsors/Nizoka)** — once or monthly.
 - **A [Plika](https://plika.app) licence** — the personal-finance application of pkinative's author. It is the purchase of that product, not a donation, and it buys nothing in pkinative: neither support nor priority.
+- **Bitcoin** — `bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk` (native SegWit; the BIP-21 URI and how to check the address are in [SUPPORT.md](SUPPORT.md#bitcoin)).
+
+What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys no support, priority or response time. The only counterparts are those the GitHub Sponsors page describes; a payment in Bitcoin has none, and is not refundable. Integrating pkinative into a product is a separate matter, framed by a written quote: [2x2 services](https://2x2.fr/en/services/).
 
 Starring the repository helps too. Where to ask a question, report a bug or write to the project: [SUPPORT.md](SUPPORT.md).
 
 ## License
 
-[MIT](LICENSE) © Nizoka — Plika
+[MIT](LICENSE) © Nizoka — Plika. Published by [2x2](https://2x2.fr/en/).

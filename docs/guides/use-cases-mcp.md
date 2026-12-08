@@ -1,8 +1,8 @@
 # MCP use cases
 
-> **Four conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, and opening keys without leaking a byte.**
+> **Five conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, opening keys without leaking a byte, and reading a request or an attribute certificate.**
 
-pkinative-mcp 1.0.0 ships an `examples/` directory of executable tool calls that its test suite runs against the server, and seven prompts, five of which are PKI recipes naming the tools in order. Each case below follows one prompt, with the calls taken from those examples. The examples address the test PKI as `fixtures/…` inside the sandbox (`PKINATIVE_MCP_OUTPUT_DIR`), where their runner copies it; `test-only-password` is that PKI's published password. Every payload is a `tools/call` request's `params`, every result was printed by the 1.0.0 server, and the tools and their inputs are documented in the [MCP guide](mcp.md).
+pkinative-mcp 1.1.0 ships an `examples/` directory of executable tool calls that its test suite runs against the server, and seven prompts, five of which are PKI recipes naming the tools in order. Cases 1 to 4 each follow one prompt, with the calls taken from those examples; Case 5 follows no prompt and takes one example for each tool pkinative-mcp 1.1.0 added. The examples address the test PKI as `fixtures/…` inside the sandbox (`PKINATIVE_MCP_OUTPUT_DIR`), where their runner copies it; `test-only-password` is that PKI's published password. Every payload is a `tools/call` request's `params`, every result was printed by the 1.1.0 server, and the tools and their inputs are documented in the [MCP guide](mcp.md).
 
 ## Case 1 — An agent triages a failing TLS chain
 
@@ -207,6 +207,62 @@ The key report names the scheme — `PBES2 (PBKDF2 with HMAC-SHA-256, AES-256-CB
 | An RSA key without `rsaScheme` (`fixtures/rsa.p12`) | `valid: false`, `PKI_REASON_PKCS12_RSA_SCHEME_UNSPECIFIED`; with `rsaScheme: "pkcs1"` (`examples/open-pkcs12-rsa.json`) it opens |
 
 **Passwords.** A `password` input lands in the host's transcript; `PKINATIVE_MCP_PASSWORD`, set in the server's environment by the operator, does not. Never both — that is `VALIDATION_ERROR`. A call carrying a password is never cached, and the value is never echoed, logged or served. **Limits:** key-bearing files (`.key .p8 .p12 .pfx`) in the sandbox may be named by any `path` input — no tool returns their key bytes — but are never written (a converted PKCS#12 comes from OpenSSL), never listed and never served as resources.
+
+## Case 5 — Reading a request and an attribute certificate
+
+An agent in front of a responder, a time-stamping authority or an authorisation service is handed bytes it did not write: an OCSP request, a time-stamp request, an attribute certificate. Since pkinative-mcp 1.1.0, four read-only tools say what those bytes ask or assert before anything answers them — and the same tools read back a request the agent has just built.
+
+![Architecture: an MCP agent handed an OCSP request, a time-stamp request or an attribute certificate picks among four read-only pkinative-mcp tools. inspect_ocsp_request and inspect_timestamp_request read what a request asks, from each CertID and the nonce to the imprint, the policy and certReq; inspect_attribute_certificate reads the holder, the issuer, the validity, the attributes and the extensions of an RFC 5755 attribute certificate, and verify_attribute_certificate_signature checks its signature against the AC issuer's certificate. The engine reads and answers nothing. Limits: the signature of a signed OCSP request is exposed, not verified; no response, token or RFC 5755 §5 verdict is produced.](../assets/use-case-mcp-read-requests.svg)
+
+**Read an OCSP request.** `request` and `attributeCertificate` take the PKI input form of the other tools — `{ path }`, `{ pem }` or `{ derBase64 }` — so a request `create_ocsp_request` has just returned can be read back from its base64. The test PKI's own request, in summary:
+
+```json
+{ "name": "inspect_ocsp_request", "arguments": { "request": { "path": "fixtures/leaf.ocsp-req.der" }, "verbosity": "summary" } }
+```
+
+```json
+{"requestCount":1,"serials":["1001"],"certIdHexes":["3057300d0609608648016503040201050004206445323505d6fdd731e1330cfe6724f37cef7f6086d287b50353561b96e64e1904201c0b32ab5ee79c8e1de725b94e5ef34ce779d13fef4d97c290fe5931cc4c47c402021001"],"nonceHex":"1538349c433373ed058c291909df5b3e","signed":false,"diagnosticCount":0}
+```
+
+`certIdHexes` is the handle to compare with what `create_ocsp_request` wrote and what `check_ocsp_status` is asked about.
+
+The engine reads each CertID with its encoded bytes, the requestor, the extensions and the nonce. The nonce of a request read back is 1 to 128 octets (RFC 9654 §2.1, which obsoletes RFC 8954) — `create_ocsp_request` itself still writes 1 to 32, the most a responder written to RFC 8954 accepts; one outside 1 to 128 is returned as it is and reported, because refusing it is the responder's duty and the reader is not the responder. The signature of a signed request is exposed, not verified.
+
+**Read a time-stamp request** — the message imprint and its hash algorithm, the policy, the nonce, `certReq` and the extensions, an extension the engine does not recognise kept:
+
+```json
+{ "name": "inspect_timestamp_request", "arguments": { "request": { "path": "fixtures/content.tsq" }, "verbosity": "summary" } }
+```
+
+```json
+{"hashAlgorithm":"sha256","imprintAlgorithm":"SHA-256","imprintHex":"b1a1c762480b580288e0737422f01130e824c8014422371ae571880dfc642533","policy":null,"nonce":"672214778591974456","certReq":true,"diagnosticCount":0}
+```
+
+`inspect_timestamp_request` has no `encodingRules` input: the engine reads a time-stamp request as DER, whatever is asked. Whether a token answers the request is for `verify_timestamp` to decide, from the same bytes passed as its `request`.
+
+**Read an attribute certificate, then check who signed it.** Both tools read the PEM label `ATTRIBUTE CERTIFICATE`:
+
+```json
+{ "name": "inspect_attribute_certificate", "arguments": { "attributeCertificate": { "path": "fixtures/acert.pem" }, "verbosity": "summary" } }
+```
+
+```json
+{"serialNumberHex":"4001","holderString":"certificate 1001 of CN=Test Intermediate CA,O=pkinative-cli test,C=FR","issuerString":"CN=Test Ed25519 Root,O=pkinative-cli test,C=FR","notBefore":"2026-01-01T00:00:00.000Z","notAfter":"2046-01-01T00:00:00.000Z","attributeOids":["2.5.4.72"],"extensionOids":["2.5.29.56"],"diagnosticCount":0}
+```
+
+```json
+{ "name": "verify_attribute_certificate_signature", "arguments": { "attributeCertificate": { "path": "fixtures/acert.der" }, "issuer": { "path": "fixtures/ed25519.crt.pem" } } }
+```
+
+```json
+{"valid":true,"reasons":[],"scope":"signature-only","notChecked":["the issuer's certification path to a trust anchor (verify_certificate_chain on issuer)","the validity period at the evaluation instant (validity.notBefore / notAfter of inspect_attribute_certificate)","the binding of the holder to the entity presenting the attribute certificate","the targeting check (targetInformation)","the revocation status of the attribute certificate","that the issuer certificate is not a CA certificate (RFC 5755 §4.5)"],"issuerSubject":"CN=Test Ed25519 Root,O=pkinative-cli test,C=FR","attributeCertificate":{"serialNumber":"4001","holder":"certificate 1001 of CN=Test Intermediate CA,O=pkinative-cli test,C=FR","issuer":"CN=Test Ed25519 Root,O=pkinative-cli test,C=FR","notBefore":"2026-01-01T00:00:00.000Z","notAfter":"2046-01-01T00:00:00.000Z"},"diagnostics":[],"diagnosticCounts":{}}
+```
+
+The engine decodes the holder, the issuer, the validity, the six attributes of RFC 5755 §4.4 — role, group, clearance, access identity, charging identity, service authentication — and the three extensions only an attribute certificate carries (`targetInformation`, `auditIdentity`, `noRevAvail`); what the profile forbids and its ASN.1 module admits is a diagnostic. The second call answers one question: did the key of `issuer` sign this attribute certificate. It is the engine's check for certificates and CRLs, with the same algorithm-match rule and the same SHA-1 refusal. `scope` and `notChecked[]` say in the result itself what the answer does not cover. Against a certificate that did not issue it, the same call is a negative verdict, not an error — in summary, `{"valid":false,"reasonCodes":["PKI_REASON_SIGNATURE_INVALID"],"scope":"signature-only",…}` with `isError` false — and `issuer` is required: without it the call is `VALIDATION_ERROR`.
+
+**What goes wrong, and how it says so.** `PKI_X509_STRUCTURE_INVALID` and `PKI_X509_VERSION_INVALID` may also come from the attribute-certificate reader, which refuses a version other than v2. `PKI_X509_ATTRIBUTE_MALFORMED` — an attribute of §4.4 whose value does not match its syntax — is the engine's code and passes through verbatim: it is not one of the codes the server raises itself.
+
+**Limits.** All four describe, and none answers: the server builds no OCSP response and issues no time-stamp token. The signature of a signed OCSP request is exposed, not verified. A signature that verifies says the issuer's key signed the attribute certificate, nothing more: RFC 5755 §5 validation — the issuer's own certificate path (`verify_certificate_chain`), the validity at your instant, the holder binding, targeting and revocation — is the caller's composition ([ADR 0028](../adr/0028-attribute-certificates-are-read-not-judged.md)).
 
 ## See also
 

@@ -43,15 +43,19 @@
         "name": "pkinative",
         "inLanguage": "en",
         "description": "pkinative documentation: guides, playgrounds and the machine-readable API of a zero-dependency TypeScript PKI toolkit.",
-        "publisher": { "@id": "https://pkinative.dev/#org" }
+        "publisher": { "@id": "https://2x2.fr/#organization" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://pkinative.dev/#author",
+        "name": "Nizoka",
+        "url": "https://github.com/Nizoka"
       },
       {
         "@type": "Organization",
-        "@id": "https://pkinative.dev/#org",
-        "name": "Nizoka",
-        "url": "https://pkinative.dev/",
-        "logo": "https://pkinative.dev/assets/logo.svg",
-        "sameAs": ["https://github.com/Nizoka/pkinative", "https://www.npmjs.com/package/pkinative"]
+        "@id": "https://2x2.fr/#organization",
+        "name": "2x2",
+        "url": "https://2x2.fr/"
       },
       {
         "@type": ["SoftwareSourceCode", "SoftwareApplication"],
@@ -63,10 +67,12 @@
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform",
         "codeRepository": "https://github.com/Nizoka/pkinative",
+        "sameAs": ["https://github.com/Nizoka/pkinative", "https://www.npmjs.com/package/pkinative"],
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "author": { "@id": "https://pkinative.dev/#org" },
+        "author": { "@id": "https://pkinative.dev/#author" },
+        "publisher": { "@id": "https://2x2.fr/#organization" },
         "softwareVersion": "1.1.0",
         "downloadUrl": "https://www.npmjs.com/package/pkinative",
         "featureList": [
@@ -91,12 +97,13 @@
         "name": "pkinative-cli",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform (Node.js)",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.1.0",
         "downloadUrl": "https://www.npmjs.com/package/pkinative-cli",
         "codeRepository": "https://github.com/Nizoka/pkinative-cli",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
-        "author": { "@id": "https://pkinative.dev/#org" },
+        "author": { "@id": "https://pkinative.dev/#author" },
+        "publisher": { "@id": "https://2x2.fr/#organization" },
         "isBasedOn": { "@id": "https://pkinative.dev/#library" },
         "description": "The pkinative command line: inspect and verify certificates, requests, CRLs, OCSP responses, CMS and timestamps; build and validate paths; create certificates, requests and signatures; open PKCS#8 and PKCS#12 — offline, with a --json contract for agents."
       },
@@ -106,12 +113,13 @@
         "name": "pkinative-mcp",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform (Node.js)",
-        "softwareVersion": "1.0.0",
+        "softwareVersion": "1.1.0",
         "downloadUrl": "https://www.npmjs.com/package/pkinative-mcp",
         "codeRepository": "https://github.com/Nizoka/pkinative-mcp",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
-        "author": { "@id": "https://pkinative.dev/#org" },
+        "author": { "@id": "https://pkinative.dev/#author" },
+        "publisher": { "@id": "https://2x2.fr/#organization" },
         "isBasedOn": { "@id": "https://pkinative.dev/#library" },
         "description": "A Model Context Protocol server for PKI on the pkinative engine: typed tools and prompts over stdio or Streamable HTTP, no network access, no key byte returned."
       }
@@ -140,7 +148,7 @@
       </ul>
     </div>
   </nav>
-  <aside class="pk-version-strip" aria-label="Published versions on npm"><div class="pk-version-strip-inner"><span class="pk-version-strip-label">npm:</span> <a class="pk-version-strip-pkg" href="https://www.npmjs.com/package/pkinative" target="_blank" rel="noopener">pkinative <strong data-pk-badge="pkinative">v1.1.0</strong></a> <span class="pk-version-strip-sep" aria-hidden="true">·</span> <a class="pk-version-strip-pkg" href="https://www.npmjs.com/package/pkinative-cli" target="_blank" rel="noopener">cli <strong data-pk-badge="pkinative-cli">v1.0.0</strong></a> <span class="pk-version-strip-sep" aria-hidden="true">·</span> <a class="pk-version-strip-pkg" href="https://www.npmjs.com/package/pkinative-mcp" target="_blank" rel="noopener">mcp <strong data-pk-badge="pkinative-mcp">v1.0.0</strong></a></div></aside>
+  <aside class="pk-version-strip" aria-label="Published versions on npm"><div class="pk-version-strip-inner"><span class="pk-version-strip-label">npm:</span> <a class="pk-version-strip-pkg" href="https://www.npmjs.com/package/pkinative" target="_blank" rel="noopener">pkinative <strong data-pk-badge="pkinative">v1.1.0</strong></a> <span class="pk-version-strip-sep" aria-hidden="true">·</span> <a class="pk-version-strip-pkg" href="https://www.npmjs.com/package/pkinative-cli" target="_blank" rel="noopener">cli <strong data-pk-badge="pkinative-cli">v1.1.0</strong></a> <span class="pk-version-strip-sep" aria-hidden="true">·</span> <a class="pk-version-strip-pkg" href="https://www.npmjs.com/package/pkinative-mcp" target="_blank" rel="noopener">mcp <strong data-pk-badge="pkinative-mcp">v1.1.0</strong></a></div></aside>
 
   <main id="main-content" tabindex="-1">
   <section class="hero">
@@ -256,7 +264,7 @@
         <article class="feature-card">
           <div class="feature-icon fi-mcp"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10M12 8v4l3 2"/></svg></div>
           <h3>Built for agents</h3>
-          <p>Stable machine-readable error and reason codes, a diagnostics channel, <a href="llms.txt">llms.txt</a>, a generated <a href="assets/api.json">API manifest</a> and gate rules that prove an agent can use every export from the docs alone — and an <a href="guides/mcp.html">MCP server</a> that hands an assistant 34 typed tools.</p>
+          <p>Stable machine-readable error and reason codes, a diagnostics channel, <a href="llms.txt">llms.txt</a>, a generated <a href="assets/api.json">API manifest</a> and gate rules that prove an agent can use every export from the docs alone — and an <a href="guides/mcp.html">MCP server</a> that hands an assistant 38 typed tools.</p>
         </article>
       </div>
     </div>
@@ -280,9 +288,9 @@
         </article>
         <article class="feature-card eco-card">
           <div class="feature-icon fi-cli"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/></svg></div>
-          <p class="eco-pkg"><strong>pkinative-cli</strong> <span data-pk-badge="pkinative-cli">v1.0.0</span> · binary <code>pkinative</code></p>
+          <p class="eco-pkg"><strong>pkinative-cli</strong> <span data-pk-badge="pkinative-cli">v1.1.0</span> · binary <code>pkinative</code></p>
           <h3>The CLI</h3>
-          <p>You drive a shell, a CI job or a container. The pkinative-cli command has 18 commands and 53 invocations, a <code>--json</code> envelope whose 13 error classes carry the <code>PKI_*</code> code verbatim, exit codes 0, 1 and 2, JSON Schemas and shell completion. Offline, and never a password on the command line.</p>
+          <p>You drive a shell, a CI job or a container. The pkinative-cli command has 19 commands and 57 invocations, a <code>--json</code> envelope whose 13 error classes carry the <code>PKI_*</code> code verbatim, exit codes 0, 1 and 2, JSON Schemas and shell completion. Offline, and never a password on the command line.</p>
           <ul>
             <li><a href="guides/cli.html">CLI guide →</a></li>
             <li><a href="playgrounds/cli.html">Command builder →</a></li>
@@ -291,9 +299,9 @@
         </article>
         <article class="feature-card eco-card">
           <div class="feature-icon fi-mcp"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9h.01M12 9h.01M17 9h.01"/></svg></div>
-          <p class="eco-pkg"><strong>pkinative-mcp</strong> <span data-pk-badge="pkinative-mcp">v1.0.0</span></p>
+          <p class="eco-pkg"><strong>pkinative-mcp</strong> <span data-pk-badge="pkinative-mcp">v1.1.0</span></p>
           <h3>The MCP server</h3>
-          <p>You give an AI assistant tools — Claude Desktop, Claude Code, Cursor, VS Code. The MCP server registers 34 tools with strict schemas and seven prompts, serves sandboxed file resources over stdio or loopback Streamable HTTP, returns a negative verdict as data, and makes no network call.</p>
+          <p>You give an AI assistant tools — Claude Desktop, Claude Code, Cursor, VS Code. The MCP server registers 38 tools with strict schemas and seven prompts, serves sandboxed file resources over stdio or loopback Streamable HTTP, returns a negative verdict as data, and makes no network call.</p>
           <ul>
             <li><a href="guides/mcp.html">MCP guide →</a></li>
             <li><a href="playgrounds/mcp.html">Tool explorer →</a></li>
@@ -438,7 +446,7 @@ try {
       <h2 class="section-title">For AI agents</h2>
       <div class="origin">
         <p>Every failure is a typed error with a stable code you can branch on. Every export, its module, signature and thrown errors are in a generated manifest. Seven gate rules prove an agent can name and use every export from the published documentation alone — not as a claim, as a check that fails.</p>
-        <p>An agent that should not write code has two doors to the same engine: <a href="guides/mcp.html">pkinative-mcp</a>, an MCP server with 34 tools and seven prompts, whose refusals carry the <code>PKI_*</code> code and whose negative verdicts are data; and <a href="guides/cli.html">pkinative-cli</a>, whose <code>--json</code> contract puts one envelope on stderr and the report on stdout. Both run offline and refuse what the library refuses.</p>
+        <p>An agent that should not write code has two doors to the same engine: <a href="guides/mcp.html">pkinative-mcp</a>, an MCP server with 38 tools and seven prompts, whose refusals carry the <code>PKI_*</code> code and whose negative verdicts are data; and <a href="guides/cli.html">pkinative-cli</a>, whose <code>--json</code> contract puts one envelope on stderr and the report on stdout. Both run offline and refuse what the library refuses.</p>
         <div class="hero-actions">
           <a class="btn btn-secondary" href="agent-brief.md">Agent brief</a>
           <button class="btn btn-secondary" type="button" data-copy-url="agent-brief.md">Copy as prompt</button>
@@ -453,7 +461,7 @@ try {
       <div class="origin">
         <p>pkinative is the third library of the <em>native</em> family, after <a href="https://github.com/Nizoka/pdfnative" target="_blank" rel="noopener">pdfnative</a> and <a href="https://github.com/Nizoka/zipnative" target="_blank" rel="noopener">zipnative</a>. It began as pdfnative's PAdES signature stack, where an ASN.1 decoder that guessed was a liability, and became the library that reads the certificate rather than the one that trusts it.</p>
         <p>The same doctrine runs through all three: zero runtime dependencies, one quality gate, conformance against corpora the project did not write, and human review before anything is published.</p>
-        <p>pkinative is MIT-licensed and free. Two things fund the time spent on it: <a href="https://github.com/sponsors/Nizoka" target="_blank" rel="noopener">GitHub Sponsors</a>, and a licence of <a href="https://plika.app" target="_blank" rel="noopener">Plika</a>, its author's personal-finance application — the purchase of that product, not a donation.</p>
+        <p>pkinative is published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a>, as pdfnative and zipnative are; it is MIT-licensed and free. Three things fund the time spent on it: <a href="https://github.com/sponsors/Nizoka" target="_blank" rel="noopener">GitHub Sponsors</a>; a licence of <a href="https://plika.app" target="_blank" rel="noopener">Plika</a>, its author's personal-finance application — the purchase of that product, not a donation; and Bitcoin, at the address <a href="https://github.com/Nizoka/pkinative/blob/main/SUPPORT.md#bitcoin" target="_blank" rel="noopener">SUPPORT.md</a> gives. What GitHub Sponsors or Bitcoin brings is business income of 2x2, not a donation, and comes with no tax receipt. None of the three buys support or priority.</p>
       </div>
     </div>
   </section>
@@ -516,7 +524,7 @@ try {
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka · verified <time id="verified-on" datetime="2026-11-24">2026-11-24</time></span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a> · verified <time id="verified-on" datetime="2026-12-08">2026-12-08</time></span>
         <ul class="footer-links" role="list">
           <li><a href="sitemap.xml">Sitemap</a></li>
           <li><a href="guides/">All guides</a></li>

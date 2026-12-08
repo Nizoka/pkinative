@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MCP tool explorer — pkinative playground</title>
-  <meta name="description" content="Every tool of the pkinative-mcp 1.0.0 server in tools/list order, with a prompt, the tools/call arguments and a Run button that performs the engine call behind it in your browser. Client configuration, environment, prompts.">
+  <meta name="description" content="Every tool of the pkinative-mcp 1.1.0 server in tools/list order, with a prompt, the tools/call arguments and a Run button that performs the engine call behind it in your browser. Client configuration, environment, prompts.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#2563eb">
   <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://pkinative.dev/playgrounds/mcp.html">
   <meta property="og:title" content="MCP tool explorer — pkinative playground">
-  <meta property="og:description" content="The 34 tools of pkinative-mcp with their real arguments, runnable in your browser on the published engine. No server, nothing uploaded.">
+  <meta property="og:description" content="The 38 tools of pkinative-mcp with their real arguments, runnable in your browser on the published engine. No server, nothing uploaded.">
   <meta property="og:image" content="https://pkinative.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -59,7 +59,7 @@
         "@id": "https://pkinative.dev/playgrounds/mcp.html",
         "url": "https://pkinative.dev/playgrounds/mcp.html",
         "name": "MCP tool explorer — pkinative playground",
-        "description": "Every tool of the pkinative-mcp 1.0.0 server in tools/list order, with a prompt, the tools/call arguments and a Run button that performs the engine call behind it in your browser. Client configuration, environment, prompts.",
+        "description": "Every tool of the pkinative-mcp 1.1.0 server in tools/list order, with a prompt, the tools/call arguments and a Run button that performs the engine call behind it in your browser. Client configuration, environment, prompts.",
         "inLanguage": "en",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any (browser-based)",
@@ -70,9 +70,15 @@
           "priceCurrency": "USD"
         },
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://2x2.fr/#organization",
+          "name": "2x2",
+          "url": "https://2x2.fr/"
         },
         "isPartOf": {
           "@type": "WebSite",
@@ -82,7 +88,7 @@
         "about": {
           "@type": "SoftwareApplication",
           "name": "pkinative-mcp",
-          "softwareVersion": "1.0.0",
+          "softwareVersion": "1.1.0",
           "applicationCategory": "DeveloperApplication",
           "operatingSystem": "Node.js ^22.22.2, ^24.14.1 or >=25.8.2",
           "url": "https://github.com/Nizoka/pkinative-mcp",
@@ -131,7 +137,7 @@
 
     <div class="guide-content">
       <h1>MCP tool explorer</h1>
-      <p>What an AI assistant gets when you wire <a href="https://github.com/Nizoka/pkinative-mcp" target="_blank" rel="noopener">pkinative-mcp</a> 1.0.0 into Claude Desktop, Claude Code, Cursor, VS Code or any other Model Context Protocol client: 34 tools in six groups, seven prompts and the sandboxed <code>pkinative://output/{+path}</code> resources, over stdio or loopback Streamable HTTP, with no network access, ever.</p>
+      <p>What an AI assistant gets when you wire <a href="https://github.com/Nizoka/pkinative-mcp" target="_blank" rel="noopener">pkinative-mcp</a> 1.1.0 into Claude Desktop, Claude Code, Cursor, VS Code or any other Model Context Protocol client: 38 tools in six groups, seven prompts and the sandboxed <code>pkinative://output/{+path}</code> resources, over stdio or loopback Streamable HTTP, with no network access, ever.</p>
       <p>Each card below shows what the tool is for, a prompt that makes an assistant reach for it, the <code>tools/call</code> arguments it would send — they validate against the server's own schemas — and a <strong>Run</strong> button that performs the engine call behind the tool in this tab, on the published <a href="https://www.npmjs.com/package/pkinative" target="_blank" rel="noopener">pkinative</a> build. No install, no model, nothing uploaded. The <a href="../guides/mcp.html">MCP guide</a> holds the full reference.</p>
 
       <h2 id="configure">Configure your client</h2>
@@ -222,7 +228,7 @@
       <p>The <a href="../guides/mcp.html#environment-variables">environment variables</a> section of the guide has the full rules.</p>
 
       <h2 id="try">Try the tools</h2>
-      <p>Every card runs the engine call behind its tool on the arguments it shows. The certificate under test feeds the cards that read one certificate; the cards about paths use the Let's Encrypt samples in a fixed pairing, and the creation cards use the <strong>page sandbox</strong> described below. Files you drop feed the cards that need a CRL, an OCSP response, a CMS message, a time-stamp, a key or a PKCS#12.</p>
+      <p>Every card runs the engine call behind its tool on the arguments it shows. The certificate under test feeds the cards that read one certificate; the cards about paths use the Let's Encrypt samples in a fixed pairing, and the creation cards use the <strong>page sandbox</strong> described below. Files you drop feed the cards that need a CRL, an OCSP response, a CMS message, a time-stamp, a key or a PKCS#12; an attribute certificate, an OCSP request or a time-stamp request you drop replaces the one the page made.</p>
     </div>
 
     <div class="pg-toolbar">
@@ -232,7 +238,7 @@
       </select>
       <button class="btn btn-secondary" id="forget" type="button">Forget my files</button>
     </div>
-    <div class="pg-drop" id="drop" tabindex="0" role="button" aria-label="Drop PKI files here, or press Enter to choose them">Drop a certificate, CSR, CRL, OCSP response, .p7s, .tsr, a TEST key or a TEST .p12 here — or click to choose. It never leaves this tab.</div>
+    <div class="pg-drop" id="drop" tabindex="0" role="button" aria-label="Drop PKI files here, or press Enter to choose them">Drop a certificate, CSR, attribute certificate, CRL, OCSP request or response, .p7s, .tsq, .tsr, a TEST key or a TEST .p12 here — or click to choose. It never leaves this tab.</div>
     <input type="file" id="file" multiple hidden>
     <p class="pg-status info" id="status" role="status" aria-live="polite">Loading pkinative@1.1.0 from the CDN…</p>
 
@@ -245,11 +251,13 @@
       <h3 id="page-sandbox">The page sandbox</h3>
       <p>On the server, a <code>path</code> argument names a file in the operator's <code>PKINATIVE_MCP_OUTPUT_DIR</code>. This page has no filesystem, so its <code>path</code> arguments resolve to the few objects it holds itself:</p>
       <ul>
-        <li><code>keys/page-ca.key.pem</code> and <code>keys/page-leaf.key.pem</code> — two ECDSA P-256 keys <strong>this page generated</strong> with <code>crypto.subtle.generateKey</code>, non-extractable, gone when the tab closes. pkinative generates no key, and neither does the server: it signs with the key you give it.</li>
-        <li><code>page-ca.crt.pem</code>, <code>page-leaf.csr.pem</code>, <code>page-leaf.crt.pem</code> — what the <code>create_certificate</code> and <code>create_csr</code> cards made from them when the page loaded, and the SignedData the <code>sign_cms</code> card made over one sentence.</li>
+        <li><code>keys/page-ca.key.pem</code>, <code>keys/page-leaf.key.pem</code> and <code>keys/page-ac-issuer.key.pem</code> — three ECDSA P-256 keys <strong>this page generated</strong> with <code>crypto.subtle.generateKey</code>, non-extractable, gone when the tab closes. pkinative generates no key, and neither does the server: it signs with the key you give it.</li>
+        <li><code>page-ca.crt.pem</code>, <code>page-leaf.csr.pem</code>, <code>page-leaf.crt.pem</code>, <code>page-ac-issuer.crt.pem</code> — what the <code>create_certificate</code> and <code>create_csr</code> cards made from them when the page loaded, and the SignedData the <code>sign_cms</code> card made over one sentence. <code>page-ac-issuer.crt.pem</code> is an end-entity certificate the page CA issued for the third key, read from <code>page-ac-issuer.pub.pem</code>, its public half: no <code>cA</code>, <code>keyUsage</code> digitalSignature — what RFC 5755 §4.5 asks of the certificate of an attribute-certificate issuer.</li>
+        <li><code>page-leaf.ac.pem</code> — an RFC 5755 attribute certificate <strong>this page assembled itself</strong>. pkinative reads an attribute certificate and checks its signature; it has no attribute-certificate writer. So the page builds the sample from the engine's public structural encoders (<code>attribute-certificate.js</code>) — a role for the holder of <code>page-leaf.crt.pem</code>, issued in the name of <code>page-ac-issuer.crt.pem</code> — and signs its acinfo with <code>crypto.subtle.sign</code> and that issuer's key. It is the one object here that no engine writer made, and an attribute certificate you drop wins over it.</li>
+        <li>An OCSP request and a time-stamp request, written when the page loaded by <code>createOcspRequest</code> and <code>createTimeStampRequest</code> — the engine calls behind the <code>create_ocsp_request</code> and <code>create_timestamp_request</code> cards — for <code>inspect_ocsp_request</code> and <code>inspect_timestamp_request</code> to read back. They are passed inline, not by path.</li>
         <li><code>keys/your.key</code> and <code>keys/your.p12</code> — the TEST key or PKCS#12 you dropped. The arguments name a path rather than carrying the bytes on purpose: key material belongs in the operator's sandbox, never in a model transcript.</li>
       </ul>
-      <p>Any other <code>path</code> answers <code>BROWSER_LIMITATION</code> — this page's own label, not one of the server's codes — with what the server does instead. The same label marks the rest a browser cannot reproduce: the response cache, the operator ceilings, the password from the environment, the governance drafter. Results are the tool's <code>structuredContent</code> shape with its key fields as the server names them; an artefact's bytes appear under <code>_resource</code>, where the server sends them once as an embedded resource block.</p>
+      <p>Any other <code>path</code> answers <code>BROWSER_LIMITATION</code> — this page's own label, not one of the server's codes — with what the server does instead. The same label marks the rest a browser cannot reproduce: the response cache, the operator ceilings, the password from the environment, the governance drafter. Results are the tool's <code>structuredContent</code> shape with its key fields as the server names them; an artefact's bytes appear under <code>_resource</code>, where the server sends them once as an embedded resource block. The four cards pkinative-mcp 1.1.0 added — <code>inspect_attribute_certificate</code>, <code>verify_attribute_certificate_signature</code>, <code>inspect_ocsp_request</code>, <code>inspect_timestamp_request</code> — take the server's arguments and show, as their result, this page's projection of what the engine returned, in the same wire form: pkinative's member names where the engine has them, this page's for the rest — not the server's output schema. For <code>verify_attribute_certificate_signature</code> the engine returns one boolean, shown as <code>valid</code>; every other member is this page's.</p>
     </div>
 
     <noscript><p class="pg-status info">The cards need JavaScript: they run the published engine in this tab. The <a href="../guides/mcp.html#tool-reference">tool reference</a> describes every tool without it.</p></noscript>
@@ -291,13 +299,13 @@
         <li>It runs no MCP server and speaks no JSON-RPC: each Run is the engine call behind a tool, made in this tab. Where the browser result differs from the server's — the cache, the sandbox, the ceilings, the server half of <code>describe_engine</code> — the card says so.</li>
         <li>It opens no connection but the one that loads pkinative@1.1.0 from esm.sh or jsDelivr, and the same-origin read of the code registries by <code>explain_code</code>. No CRL, OCSP or TSA is ever contacted — the server has no network code path either.</li>
         <li>Nothing you drop or type is uploaded, stored or logged; reload the page and it is gone.</li>
-        <li>No key leaves the tab. The page generates its two keys as non-extractable, reads only their public halves, and describes the keys it unwraps from a PKCS#12 by algorithm and usages — never by a byte. Drop TEST material only all the same.</li>
+        <li>No key leaves the tab. The page generates its three keys as non-extractable, reads only their public halves, and describes the keys it unwraps from a PKCS#12 by algorithm and usages — never by a byte. Drop TEST material only all the same.</li>
       </ul>
 
       <h2 id="further">Further reading</h2>
       <ul>
         <li><a href="../guides/mcp.html">MCP guide</a> — configuration, every tool's inputs and outputs, prompts, resources, the error and security models.</li>
-        <li><a href="../guides/use-cases-mcp.html">MCP use cases</a> — four workflows followed call by call.</li>
+        <li><a href="../guides/use-cases-mcp.html">MCP use cases</a> — five workflows followed call by call.</li>
         <li><a href="https://github.com/Nizoka/pkinative-mcp" target="_blank" rel="noopener">pkinative-mcp on GitHub</a> · <a href="https://www.npmjs.com/package/pkinative-mcp" target="_blank" rel="noopener">on npm</a></li>
         <li><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">The Model Context Protocol</a></li>
       </ul>
@@ -360,7 +368,7 @@
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka · engine: <span id="engine-source">loading…</span></span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a> · engine: <span id="engine-source">loading…</span></span>
         <ul class="footer-links" role="list">
           <li><a href="../sitemap.xml">Sitemap</a></li>
           <li><a href="../guides/">All guides</a></li>

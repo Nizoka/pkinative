@@ -1,13 +1,20 @@
 /* ═══════════════════════════════════════════════════════════════
    pkinative.dev — MCP tool explorer
 
-   One card per pkinative-mcp 1.0.0 tool, in tools/list order: what
+   One card per pkinative-mcp 1.1.0 tool, in tools/list order: what
    the tool is for, a prompt that makes an assistant reach for it, the
    `tools/call` arguments it would send, and a Run button that performs
    the engine call behind the tool on the published pkinative build
    (load-engine.js, held by the `cdn-pin` rule). The arguments shown are
    the server's own schema — every one of them validates against the
-   zod schema of the matching src/tools/<name>.ts at the v1.0.0 tag.
+   zod schema of the matching src/tools/<name>.ts at the v1.1.0 tag.
+   The four cards 1.1.0 added take the server's arguments and show, as
+   their result, this page's projection of what the engine returned:
+   pkinative's member names where the engine has them, this page's for
+   the rest — not the server's output schema. Three are readers
+   (`engineShape: true`); the fourth is a signature check, for which
+   the engine returns one boolean and every other member is this
+   page's (`resultNote`).
 
    What a browser cannot do is said, not faked: reading the operator's
    sandbox, the cache, the operator ceilings, a password from the
@@ -18,11 +25,24 @@
    ── The keys on this page ────────────────────────────────────
    The creation tools need a signing key. pkinative never generates
    one, and neither does the server. This page does, with
-   `crypto.subtle.generateKey`: two ECDSA P-256 keys, non-extractable,
+   `crypto.subtle.generateKey`: three ECDSA P-256 keys, non-extractable,
    alive only in this tab. The page exports the PUBLIC half once
    (`exportKey('spki')`, the one line pkinative's documentation asks a
    caller to write) and hands the private CryptoKey to the engine as a
    SigningKey. No key byte is ever read, shown or stored.
+
+   ── The one structure this page assembles by hand ────────────
+   pkinative reads an attribute certificate and checks its signature;
+   it has no attribute-certificate writer. The sample the two
+   attribute-certificate cards read is assembled by this page
+   (attribute-certificate.js) from the engine's public structural
+   encoders, and its acinfo is signed with `crypto.subtle.sign` by the
+   key of the page's AC issuer — an end-entity certificate the page CA
+   issued, not a CA (RFC 5755 §4.5). Every other object the page holds
+   came out of an engine writer; where the engine has none — a CRL, an
+   OCSP response,
+   a time-stamp, a key, a PKCS#12 — the page has none and asks for
+   your file.
 
    ── One rule, without exception ──────────────────────────────
    Everything that reaches the page goes through textContent. innerHTML
@@ -30,6 +50,7 @@
    static notes either.
    ═══════════════════════════════════════════════════════════════ */
 
+import { buildAttributeCertificate } from './attribute-certificate.js';
 import { loadEngine, ENGINE_VERSION } from './load-engine.js';
 import { SAMPLES } from './samples.js';
 
@@ -41,14 +62,14 @@ export function setEngine(mod) {
     E = mod;
 }
 
-// ── Facts about the server, from pkinative-mcp at the v1.0.0 tag ──
+// ── Facts about the server, from pkinative-mcp at the v1.1.0 tag ──
 
 const SERVER = /*#__PURE__*/ Object.freeze({
     name: 'pkinative-mcp',
-    version: '1.0.0',
-    toolApiVersion: '1.0.0',
+    version: '1.1.0',
+    toolApiVersion: '1.1.0',
     protocol: 'MCP 2026-07-28 + legacy 2024/2025 initialize',
-    toolCount: 34,
+    toolCount: 38,
 });
 
 /** The operator ceilings at their defaults (src/limits.ts); an operator moves them with three variables. */
@@ -217,7 +238,13 @@ function spkiView(spki) {
     return { ...base, keyBytes: spki.key ? spki.key.length : null };
 }
 
-const extensionView = (e) => ({ kind: e.kind, oid: e.oid, name: E.getOidName(e.oid) ?? null, critical: e.critical, ...stripRaw(e) });
+/**
+ * The registered name of an extension or attribute type; where the engine's
+ * OID registry has none (the RFC 5755 types), the `kind` it was decoded as.
+ */
+const oidLabel = (item) => E.getOidName(item.oid) ?? (item.kind !== 'unknown' && item.kind !== 'raw' ? item.kind : null);
+
+const extensionView = (e) => ({ kind: e.kind, oid: e.oid, name: oidLabel(e), critical: e.critical, ...stripRaw(e) });
 
 function certificateView(cert) {
     return {
@@ -241,6 +268,72 @@ const reasonsView = (reasons) => reasons.map((r) => ({
     ...(r.errorCode !== undefined ? { errorCode: r.errorCode } : {}),
     ...(r.limit !== undefined ? { limit: r.limit } : {}),
 }));
+
+// ── The 1.1.0 readers: this page's projection of what the engine returned ─
+//
+// These three views keep pkinative's member names where the engine has
+// them (types/attribute-certificate-types.ts, ocsp-types.ts, tsp-types.ts),
+// in the wire form, and add this page's own for the rest (`name`,
+// `issuerString`, `decimal`, `signatureBytes` …; the cards add `sizeBytes`,
+// `requestCount`, `signed`). They are not the server's output schema, and
+// the cards that use them say so.
+
+const certIdView = (id) => ({ hashAlgorithm: algorithmView(id.hashAlgorithm), issuerNameHash: hex(id.issuerNameHash), issuerKeyHash: hex(id.issuerKeyHash), serialNumber: id.serialNumber.hex });
+
+/**
+ * One attribute. authInfo of a SvceAuthInfo is service authentication data,
+ * often a password (RFC 5755 §4.4.1): for the two attributes that carry the
+ * syntax, authenticationInfo and accessIdentity, this page reports its size,
+ * not its octets, and so leaves out the raw values that hold it.
+ */
+function acAttributeView(a) {
+    const name = oidLabel(a);
+    const list = a.kind === 'authenticationInfo' ? 'infos' : a.kind === 'accessIdentity' ? 'identities' : undefined;
+    if (list === undefined) return { name, ...stripRaw(a) };
+    return {
+        name, kind: a.kind, oid: a.oid, valueCount: a.values.length,
+        [list]: a[list].map((i) => ({ service: stripRaw(i.service), ident: stripRaw(i.ident), authInfo: i.authInfo === undefined ? null : `(${String(i.authInfo.length)} bytes, not shown)` })),
+    };
+}
+
+/** A parsed attribute certificate without its raw DER echoes; `diagnostics` is left to the sink. */
+function attributeCertificateView(ac) {
+    const view = stripRaw(ac);
+    delete view.diagnostics;
+    return {
+        ...view,
+        serialNumber: { hex: ac.serialNumber.hex, decimal: ac.serialNumber.value.toString(10) },
+        validity: { notBefore: timeView(ac.validity.notBefore), notAfter: timeView(ac.validity.notAfter) },
+        tbsSignatureAlgorithm: algorithmView(ac.tbsSignatureAlgorithm),
+        signatureAlgorithm: algorithmView(ac.signatureAlgorithm),
+        signatureValue: { bits: ac.signatureValue.bytes.length * 8 - ac.signatureValue.unusedBits },
+        attributes: ac.attributes.map(acAttributeView),
+        extensions: ac.extensions.map(extensionView),
+        issuerString: ac.issuer.name ? dn(ac.issuer.name) : null,
+    };
+}
+
+function ocspRequestView(request) {
+    return {
+        version: request.version,
+        requestorName: request.requestorName ? stripRaw(request.requestorName) : null,
+        requests: request.requests.map((r) => ({ certId: certIdView(r.certId), certIdDer: hex(r.certIdDer), extensions: r.extensions.map(extensionView) })),
+        extensions: request.extensions.map(extensionView),
+        nonce: request.nonce ? hex(request.nonce) : null,
+        signature: request.signature ? { signatureAlgorithm: algorithmView(request.signature.signatureAlgorithm), signatureBytes: request.signature.signatureValue.bytes.length, certificates: request.signature.certificates.length } : null,
+    };
+}
+
+function timeStampRequestView(request) {
+    return {
+        version: request.version,
+        messageImprint: { hashAlgorithm: algorithmView(request.messageImprint.hashAlgorithm), hashedMessage: hex(request.messageImprint.hashedMessage) },
+        policy: request.policy === undefined ? null : { oid: request.policy, name: E.getOidName(request.policy) ?? null },
+        nonce: request.nonce === undefined ? null : request.nonce.toString(10),
+        certReq: request.certReq,
+        extensions: request.extensions.map(extensionView),
+    };
+}
 
 // ── The diagnostics sink, as every result carries it ──────────
 
@@ -384,7 +477,7 @@ function purposeOid(name) {
 function signerOf(signer, ctx) {
     const entry = signer && signer.key && signer.key.path !== undefined ? ctx.vfs.get(signer.key.path) : undefined;
     if (!entry || !entry.signingKey) {
-        throw limitation('This page signs only with the two keys it generated in this tab (keys/page-ca.key.pem, keys/page-leaf.key.pem). It never asks for yours.', 'The server reads a PKCS#8 key or a PKCS#12 from the sandbox (or inline), imports it as a non-extractable Web Crypto key, signs, and verifies the result before the bytes return.');
+        throw limitation('This page signs only with the three keys it generated in this tab (keys/page-ca.key.pem, keys/page-leaf.key.pem, keys/page-ac-issuer.key.pem). It never asks for yours.', 'The server reads a PKCS#8 key or a PKCS#12 from the sandbox (or inline), imports it as a non-extractable Web Crypto key, signs, and verifies the result before the bytes return.');
     }
     return entry;
 }
@@ -510,6 +603,7 @@ const page = {
     certId: 'letsencrypt-org-leaf',
     password: '',
     pki: null,
+    requests: null,
     loadRegistry: null,
 };
 
@@ -723,7 +817,7 @@ const TOOLS = [{
     purpose: 'Issues an X.509 v3 certificate from a JSON spec, signed by a non-extractable Web Crypto key: a self-signed CA, or a leaf issued from a certificate, CSR or PUBLIC KEY. Verified against the issuer before the bytes return.',
     prompt: 'Make me a test CA valid for ten years, then issue a leaf for page-leaf.example.test from this CSR.',
     args: () => CA_SPEC_ARGS,
-    variants: [{ label: 'Run leaf from CSR', args: () => LEAF_SPEC_ARGS }],
+    variants: [{ label: 'Run leaf from CSR', args: () => LEAF_SPEC_ARGS }, { label: 'Run AC issuer', args: () => AC_ISSUER_SPEC_ARGS }],
     note: 'Runs `createCertificate`, then `verifySelfSignature` or `verifyCertificateSignature`. The signer is a key THIS PAGE generated with `crypto.subtle.generateKey` (ECDSA P-256, non-extractable, gone when the tab closes) — pkinative generated nothing. The server reads your key from the sandbox instead.',
     async run(args, ctx) {
         const sink = makeSink();
@@ -874,6 +968,40 @@ const TOOLS = [{
         return artefact(der, args, { encoding: 'pem', label: 'CERTIFICATE REQUEST', mime: 'application/pkcs10' }, {
             subject: dn(csr.subject), signatureAlgorithm: algorithmView(csr.signatureAlgorithm), extensions: (csr.extensions ?? []).map((e) => e.kind), signatureVerified: v.valid, publicKeyFrom: 'signer',
         }, sink);
+    },
+}, {
+    id: 'inspect_attribute_certificate',
+    group: 'Certificates and requests', cls: 'readOnly', kind: 'read', engineShape: true,
+    purpose: 'Reads one RFC 5755 attribute certificate: the holder and issuer references, the serial, the validity period, every attribute and extension decoded, the profile diagnostics. Reading is not validating: pkinative leaves RFC 5755 §5 to the caller.',
+    prompt: 'What does this attribute certificate grant, to whom, and until when?',
+    args: (ctx) => ({ attributeCertificate: ctx.acert }),
+    note: 'Runs `parseAttributeCertificate`. pkinative has no attribute-certificate writer, so the sample is assembled by this page — `attribute-certificate.js`, from the engine\'s public structural encoders — and its acinfo signed with `crypto.subtle.sign` by the key of `page-ac-issuer.crt.pem`, the end-entity AC issuer the page CA issued: a role for the holder of `page-leaf.crt.pem`. An attribute certificate you drop wins over it. Parsing checks no signature — that is the next card.',
+    run(args, ctx) {
+        const sink = makeSink();
+        const o = parseOptions(args, sink);
+        const { der } = inputBytes(args.attributeCertificate, 'attributeCertificate', ctx);
+        const ac = E.parseAttributeCertificate(der, o);
+        return { ...attributeCertificateView(ac), sizeBytes: der.length, ...sink.report() };
+    },
+}, {
+    id: 'verify_attribute_certificate_signature',
+    group: 'Certificates and requests', cls: 'readOnly', kind: 'verdict',
+    resultNote: 'The engine returns one boolean, shown as valid; every other member of the result is this page\'s — not the server\'s output schema.',
+    purpose: 'One signature check: did the key of this issuer certificate sign the attribute certificate? `true` says that the key signed the acinfo, and nothing more — it is not RFC 5755 §5 validation.',
+    prompt: 'Did this AC issuer really sign that attribute certificate?',
+    args: (ctx) => ({ attributeCertificate: ctx.acert, issuer: ctx.acertIssuer }),
+    variants: [{ label: 'Run wrong issuer', args: (ctx) => ({ attributeCertificate: ctx.acert, issuer: { path: 'page-leaf.crt.pem' } }) }],
+    note: 'Runs `parseAttributeCertificate`, then `verifyAttributeCertificateSignature` in Web Crypto. The issuer of the page\'s sample is `page-ac-issuer.crt.pem`, an end-entity certificate the page CA issued for a third key of this page (no cA, keyUsage digitalSignature); for an attribute certificate you dropped, the certificate among the samples and your files whose subject is its issuer name. "Wrong issuer" asks the same of the page leaf, whose key signed nothing here: `valid: false`, a verdict and not an error. The issuer\'s path, the validity period, the holder binding, targeting, revocation and the rule that an AC issuer is not a CA are RFC 5755 §5, the caller\'s composition — none of them is checked here.',
+    async run(args, ctx) {
+        const sink = makeSink();
+        const o = parseOptions(args, sink);
+        const ac = E.parseAttributeCertificate(inputBytes(args.attributeCertificate, 'attributeCertificate', ctx).der, o);
+        const issuer = certificateOf(args.issuer, 'issuer', ctx, o);
+        const valid = await E.verifyAttributeCertificateSignature(ac, issuer, { allowSha1: args.allowSha1 ?? false, requireAlgorithmMatch: args.requireAlgorithmMatch ?? true });
+        return {
+            valid, issuerSubject: dn(issuer.subject), issuerNamed: ac.issuer.name !== undefined && hex(ac.issuer.name.der) === hex(issuer.subject.der),
+            signatureAlgorithm: algorithmView(ac.signatureAlgorithm), serialNumber: ac.serialNumber.hex, ...sink.report(),
+        };
     },
 }, {
     id: 'verify_certificate_chain',
@@ -1029,13 +1157,27 @@ const TOOLS = [{
         }, sink);
     },
 }, {
+    id: 'inspect_ocsp_request',
+    group: 'Paths, CRLs and OCSP', cls: 'readOnly', kind: 'read', engineShape: true,
+    purpose: 'Reads one RFC 6960 OCSPRequest back: every CertID asked about, the nonce a response must echo, the requestor name, the extensions, and the signature of a signed request — which pkinative exposes and does not verify.',
+    prompt: 'Which certificate is this OCSP request asking about, and does it carry a nonce?',
+    args: (ctx) => ({ request: ctx.ocspRequest }),
+    note: 'Runs `parseOcspRequest`. The request is the one you dropped, else the one `createOcspRequest` wrote when the page loaded — the `create_ocsp_request` card\'s own call: R12 under ISRG Root X1, a SHA-256 CertID, a 16-byte nonce drawn by this page. Compare `certIdDer` with that card\'s `certIdHex`. Nothing here says the request was answered: `check_ocsp_status` holds a response to it.',
+    run(args, ctx) {
+        const sink = makeSink();
+        const o = parseOptions(args, sink);
+        const { der } = inputBytes(args.request, 'request', ctx);
+        const request = E.parseOcspRequest(der, o);
+        return { ...ocspRequestView(request), requestCount: request.requests.length, signed: request.signature !== undefined, sizeBytes: der.length, ...sink.report() };
+    },
+}, {
     id: 'inspect_ocsp_response',
     group: 'Paths, CRLs and OCSP', cls: 'readOnly', kind: 'read',
     purpose: 'The RFC 6960 report of one response: status, responder id, producedAt, every SingleResponse, extensions, embedded certificates, nonce presence; the signature checked against the embedded certificates.',
     prompt: 'What does this OCSP response say, and who signed it?',
     needs: 'ocsp',
     args: (ctx) => (ctx.ocsp ? { response: ctx.ocsp.input } : { response: { path: 'ocsp/response.ocsp' } }),
-    note: 'Runs `parseOcspResponse` and `verifyOcspSignature` against each embedded certificate. Drop an OCSP response above (`openssl ocsp … -respout`); the page builds none — pkinative has no OCSP-response writer.',
+    note: 'Runs `parseOcspResponse` and `verifyOcspSignature` against each embedded certificate. Drop an OCSP response above (`openssl ocsp … -respout`). The page has none of its own: pkinative has no OCSP-response writer, and the one structure this page assembles without an engine writer is the attribute certificate of the two attribute-certificate cards.',
     async run(args, ctx) {
         const sink = makeSink();
         const o = parseOptions(args, sink);
@@ -1214,7 +1356,9 @@ const TOOLS = [{
     note: 'Runs `computeFingerprint` over the data (public bytes) and `createTimeStampRequest`. The 63-bit positive nonce (as the server draws it) comes from `crypto.getRandomValues` here — the engine draws no randomness.',
     run(args, ctx) {
         const hashAlgorithm = args.hashAlgorithm ?? 'SHA-256';
-        const data = args.data ? contentBytes(args.data, 'data', ctx) : undefined;
+        // The bytes to stamp: `data` (text, base64 or a sandbox path), or `dataHex` — read here as those bytes in
+        // hexadecimal, which is what the input's name says and all this page knows of it; else the digest itself.
+        const data = args.data ? contentBytes(args.data, 'data', ctx) : args.dataHex !== undefined ? fromHex(args.dataHex) : undefined;
         const imprint = data ? E.computeFingerprint(data, hashAlgorithm) : fromHex(args.digestHex);
         const random = args.nonce === 'random';
         const nonce = args.nonce === undefined ? undefined : random ? (() => { const b = crypto.getRandomValues(new Uint8Array(8)); b[0] &= 0x7f; const v = new DataView(b.buffer).getBigUint64(0); return v === 0n ? 1n : v; })() : /^\d+$/.test(args.nonce) ? BigInt(args.nonce) : BigInt(`0x${args.nonce}`);
@@ -1222,6 +1366,19 @@ const TOOLS = [{
         return artefact(der, args, { encoding: 'der', label: 'TIMESTAMP REQUEST', mime: 'application/timestamp-query' }, {
             hashAlgorithm, imprintHex: hex(imprint), nonce: nonce === undefined ? null : nonce.toString(10), randomNonce: random, policy: args.policy ?? null, certReq: args.certReq ?? true, dataBytes: data ? data.length : null,
         }, makeSink());
+    },
+}, {
+    id: 'inspect_timestamp_request',
+    group: 'CMS and time-stamps', cls: 'readOnly', kind: 'read', engineShape: true,
+    purpose: 'Reads one RFC 3161 TimeStampReq back: the imprint and the hash algorithm it was computed with, the policy asked for, the nonce the token must echo, certReq, the extensions.',
+    prompt: 'What does this time-stamp request ask the TSA to stamp, and under which policy?',
+    args: (ctx) => ({ request: ctx.timestampRequest }),
+    note: 'Runs `parseTimeStampRequest`, which reads strict DER and nothing else — the tool has no `encodingRules` input. The request is the one you dropped, else the one `createTimeStampRequest` wrote when the page loaded — the `create_timestamp_request` card\'s own call, over the page\'s sentence, with a 63-bit nonce drawn by this page. Nothing here says the request was answered: `verify_timestamp` holds a token to the request\'s bytes.',
+    run(args, ctx) {
+        const sink = makeSink();
+        const o = parseOptions(args, sink);
+        const { der } = inputBytes(args.request, 'request', ctx);
+        return { ...timeStampRequestView(E.parseTimeStampRequest(der, o)), sizeBytes: der.length, ...sink.report() };
     },
 }, {
     id: 'inspect_timestamp',
@@ -1364,7 +1521,7 @@ const TOOLS = [{
     purpose: 'Offline preflight: versions, the host\'s Web Crypto capabilities, the engine\'s 22 default limits, the operator ceilings, every server cap, sandbox / cache / pinned-instant state, the code vocabularies, the doctrine refusals. `network` is always \'none\'.',
     prompt: 'Before I send anything: which limits and ceilings apply on this server, and can it verify and sign?',
     args: () => ({ fields: ['server', 'engine', 'capabilities', 'defaultLimits', 'ceilings', 'network'] }),
-    note: 'The engine half is live: `ENGINE_VERSION`, `DEFAULT_PKI_LIMITS`, `canVerify()`, `canSign()`, `canDecrypt()`, `OID_REGISTRY` — answered by this browser. The server half (`server`, `ceilings` at their defaults, `network`) is reproduced from the 1.0.0 source and listed in `_static`; the operator\'s environment moves the ceilings, the sandbox and the pinned instant.',
+    note: 'The engine half is live: `ENGINE_VERSION`, `DEFAULT_PKI_LIMITS`, `canVerify()`, `canSign()`, `canDecrypt()`, `OID_REGISTRY` — answered by this browser. The server half (`server`, `ceilings` at their defaults, `network`) is reproduced from the server\'s 1.1.0 surface and listed in `_static`; the operator\'s environment moves the ceilings, the sandbox and the pinned instant.',
     run(args) {
         const full = {
             server: { ...SERVER },
@@ -1377,7 +1534,7 @@ const TOOLS = [{
             network: 'none',
             registries: { wrapperCodes: WRAPPER_CODES.map(([c]) => c), purposes: [...Object.keys(E.KEY_PURPOSES), 'any'], keyUsageBits: [...E.KEY_USAGE_BITS.keys()], oidRegistryCount: E.OID_REGISTRY.length, ocspNonceOid: E.OCSP_NONCE_OID, anyExtendedKeyUsage: E.ANY_EXTENDED_KEY_USAGE },
             _static: ['server', 'ceilings (defaults; PKINATIVE_MCP_MAX_* move them)', 'sandbox (none on this page)', 'network', 'registries.wrapperCodes'],
-            _notOnThisPage: ['caps (every byte and count bound of the wrapper)', 'refusals (the doctrine, each line with its remedy)', 'unexposed (the engine surface JSON cannot carry)', 'registries.errorCodes / reasonCodes / diagnosticCodes', 'capabilities.node / nodeFloorSatisfied', 'sandbox extension allow-lists'],
+            _notOnThisPage: ['caps (every byte and count bound of the wrapper)', 'limitGuards (new in 1.1.0)', 'refusals (the doctrine, each line with its remedy)', 'unexposed (the engine surface JSON cannot carry)', 'registries.errorCodes / reasonCodes / diagnosticCodes', 'capabilities.node / nodeFloorSatisfied', 'sandbox extension allow-lists'],
         };
         return project(full, { server: full.server, engine: full.engine, capabilities: full.capabilities, sandbox: full.sandbox, network: full.network }, { verbosity: args.verbosity });
     },
@@ -1388,7 +1545,7 @@ const TOOLS = [{
     prompt: 'Why did my chain come back with PKI_REASON_NO_TRUST_ANCHOR, and what do I change?',
     args: () => ({ code: 'PKI_REASON_NO_TRUST_ANCHOR' }),
     variants: [{ label: 'Run list wrapper', args: () => ({ list: true, kind: 'wrapper', fields: ['codes.code', 'count'] }) }],
-    note: 'Reads the site\'s own registries — errors.json, reasons.json, diagnostics.json, the files the engine is held to — and the server\'s wrapper table. The server answers from the same registries vendored at the v1.0.0 tag, and adds the MCP input that lifts each code.',
+    note: 'Reads the site\'s own registries — errors.json, reasons.json, diagnostics.json, the files the engine is held to — and the server\'s wrapper table. The server answers from the same registries, vendored at the engine tag it was built against, and adds the MCP input that lifts each code.',
     async run(args, ctx) {
         const [errors, reasons, diagnostics] = await Promise.all(['errors', 'reasons', 'diagnostics'].map((n) => ctx.loadRegistry(n)));
         const entries = [
@@ -1438,6 +1595,20 @@ const LEAF_SPEC_ARGS = {
     subjectPublicKey: { path: 'page-leaf.csr.pem' },
     signer: { key: { path: 'keys/page-ca.key.pem' } },
 };
+/**
+ * The issuer of the page's attribute certificate: an end-entity certificate
+ * under the page CA, for the page's third key. RFC 5755 §4.5 wants an AC
+ * issuer that is not a CA and whose key may sign: no cA, digitalSignature.
+ */
+const AC_ISSUER_SPEC_ARGS = {
+    spec: { serialNumber: 3, subject: { O: 'pkinative explorer', CN: 'Page AC Issuer' }, notBefore: '2026-01-01T00:00:00Z', validityDays: 730, extensions: { basicConstraints: { ca: false }, keyUsage: ['digitalSignature'] } },
+    issuerCertificate: { path: 'page-ca.crt.pem' },
+    subjectPublicKey: { path: 'page-ac-issuer.pub.pem' },
+    signer: { key: { path: 'keys/page-ca.key.pem' } },
+};
+/** Where the page sandbox keeps the attribute certificate the page assembled, and its issuer. */
+const ACERT_PATH = 'page-leaf.ac.pem';
+const ACERT_ISSUER_PATH = 'page-ac-issuer.crt.pem';
 const CMS_SPEC_ARGS = {
     content: { text: PAGE_TEXT },
     certificate: { path: 'page-leaf.crt.pem' },
@@ -1448,13 +1619,14 @@ const CMS_SPEC_ARGS = {
 
 export { TOOLS };
 
-// ── The page PKI: two generated keys, then the creation cards ─
+// ── The page PKI: three generated keys, then the creation cards ─
 
 /**
- * Generate the two keys (the page's act, not pkinative's), then run the
+ * Generate the three keys (the page's act, not pkinative's), then run the
  * creation cards' own engine calls to fill the page sandbox: the CA, the
- * CSR, the leaf issued from it, and a SignedData over a sentence. The
- * read and verdict cards then have something real to read.
+ * CSR, the leaf issued from it, a SignedData over a sentence, and the
+ * end-entity certificate of the AC issuer. The read and verdict cards then
+ * have something real to read.
  */
 export async function bootPagePki() {
     if (!globalThis.crypto || !crypto.subtle) throw limitation('Web Crypto is not available here (an insecure origin?).', 'The server signs with Node\'s Web Crypto.');
@@ -1465,6 +1637,9 @@ export async function bootPagePki() {
     };
     page.vfs.set('keys/page-ca.key.pem', await makeKey());
     page.vfs.set('keys/page-leaf.key.pem', await makeKey());
+    const acIssuerKey = await makeKey();
+    page.vfs.set('keys/page-ac-issuer.key.pem', acIssuerKey);
+    page.vfs.set('page-ac-issuer.pub.pem', { der: acIssuerKey.spki, label: 'PUBLIC KEY' });
     const ctx = context();
     const der = (r) => (r._resource.text !== undefined ? E.decodePem(r._resource.text)[0].bytes : fromBase64(r._resource.blob));
     const ca = await tool('create_certificate').run(CA_SPEC_ARGS, ctx);
@@ -1474,7 +1649,39 @@ export async function bootPagePki() {
     const leaf = await tool('create_certificate').run(LEAF_SPEC_ARGS, ctx);
     page.vfs.set('page-leaf.crt.pem', { der: der(leaf), label: 'CERTIFICATE' });
     const cms = await tool('sign_cms').run(CMS_SPEC_ARGS, ctx);
-    page.pki = { ca: der(ca), csr: der(csr), leaf: der(leaf), cms: der(cms) };
+    const acIssuer = await tool('create_certificate').run(AC_ISSUER_SPEC_ARGS, ctx);
+    page.vfs.set(ACERT_ISSUER_PATH, { der: der(acIssuer), label: 'CERTIFICATE' });
+    page.pki = { ca: der(ca), csr: der(csr), leaf: der(leaf), cms: der(cms), acIssuer: der(acIssuer) };
+}
+
+/**
+ * The one object no engine writer made: pkinative has no attribute-certificate
+ * writer, so the page assembles one from the structural encoders and signs its
+ * acinfo with the AC issuer's key (attribute-certificate.js) — a role for the
+ * leaf's holder. It runs after the page PKI and fails on its own: the creation
+ * cards do not depend on it.
+ */
+export async function bootPageAttributeCertificate() {
+    const notBefore = Date.parse(AC_ISSUER_SPEC_ARGS.spec.notBefore);
+    page.pki.acert = await buildAttributeCertificate(E, {
+        issuerCertificate: page.pki.acIssuer, signingKey: page.vfs.get('keys/page-ac-issuer.key.pem').signingKey, holderCertificate: page.pki.leaf,
+        serialNumber: 1n, notBefore, notAfter: notBefore + 365 * 86400000,
+    });
+    page.vfs.set(ACERT_PATH, { der: page.pki.acert, label: 'ATTRIBUTE CERTIFICATE' });
+}
+
+/**
+ * The two requests the 1.1.0 readers read back, written by the engine's own
+ * writers through the creation cards — no key involved, so they do not wait
+ * for the page PKI.
+ */
+export function bootPageRequests() {
+    const ctx = context();
+    const der = (r) => fromBase64(r._resource.blob);
+    page.requests = {
+        ocsp: der(tool('create_ocsp_request').run({ certificate: sample('lets-encrypt-r12'), issuer: sample('isrg-root-x1'), hashAlgorithm: 'SHA-256', nonce: 'random' }, ctx)),
+        timestamp: der(tool('create_timestamp_request').run({ data: { text: PAGE_TEXT }, nonce: 'random' }, ctx)),
+    };
 }
 
 function tool(id) {
@@ -1487,6 +1694,7 @@ const PEM_KINDS = {
     'CERTIFICATE': 'certificate', 'X509 CERTIFICATE': 'certificate', 'TRUSTED CERTIFICATE': 'certificate',
     'CERTIFICATE REQUEST': 'csr', 'NEW CERTIFICATE REQUEST': 'csr', 'X509 CRL': 'crl', 'PKCS7': 'cms', 'CMS': 'cms',
     'PRIVATE KEY': 'key', 'ENCRYPTED PRIVATE KEY': 'key',
+    'ATTRIBUTE CERTIFICATE': 'attribute-certificate', 'OCSP REQUEST': 'ocsp-request', 'TIMESTAMP REQUEST': 'timestamp-request',
 };
 
 /** What a dropped file is: `{ kind, der, pem? }` per object it holds. */
@@ -1500,8 +1708,11 @@ export function classifyFile(name, bytes) {
         ['certificate', () => E.parseCertificate(bytes, quiet), 'CERTIFICATE'],
         ['csr', () => E.parseCertificationRequest(bytes, quiet), 'CERTIFICATE REQUEST'],
         ['crl', () => E.parseCertificateList(bytes, quiet), 'X509 CRL'],
+        ['attribute-certificate', () => E.parseAttributeCertificate(bytes, quiet), 'ATTRIBUTE CERTIFICATE'],
         ['ocsp', () => E.parseOcspResponse(bytes, quiet), null],
+        ['ocsp-request', () => E.parseOcspRequest(bytes, quiet), null],
         ['timestamp', () => E.parseTimeStampResponse(bytes, quiet), null],
+        ['timestamp-request', () => E.parseTimeStampRequest(bytes, quiet), null],
         ['p12', () => E.parsePkcs12(bytes, quiet), null],
         ['key', () => E.parseEncryptedPrivateKeyInfo(bytes, quiet), null],
         ['key', () => E.parsePrivateKeyInfo(bytes, quiet), null],
@@ -1559,6 +1770,24 @@ function context() {
     }
     const ocsp = droppedOf('ocsp');
     if (ocsp) ctx.ocsp = { input: inputOf(ocsp) };
+    // The 1.1.0 readers: your file wins; else the object the page made at load; else a path the server would read.
+    const acert = droppedOf('attribute-certificate');
+    if (acert) {
+        let issuer;
+        try {
+            const name = E.parseAttributeCertificate(acert.der, quiet).issuer.name;
+            issuer = name ? issuerOf(name.der) : undefined;
+        } catch { /* the card's own run reports the refusal */ }
+        ctx.acert = inputOf(acert);
+        ctx.acertIssuer = issuer ? { pem: issuer.pem } : { path: 'certs/ac-issuer.crt' };
+    } else {
+        ctx.acert = page.pki && page.pki.acert ? { pem: E.encodePem('ATTRIBUTE CERTIFICATE', page.pki.acert) } : { path: ACERT_PATH };
+        ctx.acertIssuer = { path: ACERT_ISSUER_PATH };
+    }
+    const ocspRequest = droppedOf('ocsp-request');
+    ctx.ocspRequest = ocspRequest ? inputOf(ocspRequest) : page.requests ? { derBase64: toBase64(page.requests.ocsp) } : { path: 'ocsp/request.der' };
+    const timestampRequest = droppedOf('timestamp-request');
+    ctx.timestampRequest = timestampRequest ? inputOf(timestampRequest) : page.requests ? { derBase64: toBase64(page.requests.timestamp) } : { path: 'tsa/request.tsq' };
     const yourCerts = page.dropped.filter((f) => f.kind === 'certificate');
     const yourAnchors = (() => {
         const roots = yourCerts.filter((c) => { const p = E.parseCertificate(c.der, quiet); return hex(p.subject.der) === hex(p.issuer.der); });
@@ -1614,7 +1843,7 @@ function hasFile(kind) {
 /** Run one card: the engine call, the projection, or the refusal as the assistant would see it. */
 export async function runTool(t, args, ctx) {
     try {
-        if (t.needs && !hasFile(t.needs)) throw limitation(`This card needs ${NEEDS[t.needs][0]}: drop it in the zone above. The page has none of its own — pkinative writes no CRL, OCSP response, time-stamp, key or PKCS#12, by doctrine.`, NEEDS[t.needs][1]);
+        if (t.needs && !hasFile(t.needs)) throw limitation(`This card needs ${NEEDS[t.needs][0]}: drop it in the zone above. The page has none of its own: pkinative writes no CRL, OCSP response, time-stamp, key or PKCS#12, by doctrine, and the one structure this page assembles without an engine writer is the attribute certificate of the two attribute-certificate cards.`, NEEDS[t.needs][1]);
         const full = await t.run(args, ctx);
         const result = t.id === 'describe_engine' || t.kind === 'artefact' ? project(full, undefined, { fields: args.fields }) : project(full, t.summary ? t.summary(full) : undefined, args);
         return { ok: true, result };
@@ -1708,7 +1937,7 @@ function renderCard(t) {
             const ms = (performance.now() - t0).toFixed(1);
             out.textContent = displayResult(done.result);
             out.hidden = false;
-            if (done.ok) { status.className = 'pg-status ok'; status.textContent = `${t.id} — the engine call behind the tool, ${ms} ms. structuredContent shape, key fields as the server names them.`; }
+            if (done.ok) { status.className = 'pg-status ok'; status.textContent = `${t.id} — the engine call behind the tool, ${ms} ms. ${t.resultNote ?? (t.engineShape ? 'The result is this page\'s projection of what the engine returned — pkinative\'s member names where the engine has them, this page\'s for the rest, in the wire form (bigint as decimal, bytes as hex); not the server\'s output schema.' : 'structuredContent shape, key fields as the server names them.')}`; }
             else if (done.limitation) { status.className = 'pg-status info'; status.textContent = 'BROWSER_LIMITATION — this page\'s own label, not a server code: what the server does instead is below.'; }
             else { status.className = 'pg-status error'; status.textContent = `${t.id} refused [${done.result._meta.error.code}] — the refusal an assistant would receive, with the engine's message.`; }
             button.disabled = false;
@@ -1855,9 +2084,18 @@ async function boot() {
         return; // loadEngine() has already said so on the page.
     }
     setEngine(loaded.mod);
-    let pkiNote = 'the page PKI is ready (two ECDSA P-256 keys generated in this tab, non-extractable)';
+    let pkiNote = 'the page PKI is ready (three ECDSA P-256 keys generated in this tab, non-extractable)';
+    let acertNote = '';
+    try {
+        bootPageRequests();
+    } catch { /* the two request readers then name a sandbox path, and say what the server reads */ }
     try {
         await bootPagePki();
+        try {
+            await bootPageAttributeCertificate();
+        } catch (error) {
+            acertNote = `; the sample attribute certificate could not be assembled (${error && error.message ? error.message : String(error)}) — its two cards name a sandbox path until you drop one`;
+        }
     } catch (error) {
         pkiNote = `the page PKI could not be built (${error && error.message ? error.message : String(error)}) — the creation cards will say so`;
     }
@@ -1865,7 +2103,7 @@ async function boot() {
     wireInputs();
     for (const button of document.querySelectorAll('#cards button[data-run]')) button.disabled = false;
     status.className = 'pg-status ok';
-    status.textContent = `${loaded.source} loaded; ${pkiNote}. Every Run below calls it.`;
+    status.textContent = `${loaded.source} loaded; ${pkiNote}${acertNote}. Every Run below calls it.`;
 }
 
 if (typeof document !== 'undefined') boot();

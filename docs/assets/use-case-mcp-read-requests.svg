@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="ucrr-title ucrr-desc" font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif">
+  <title id="ucrr-title">Reading a request and an attribute certificate</title>
+  <desc id="ucrr-desc">Architecture: an MCP agent handed an OCSP request, a time-stamp request or an attribute certificate picks among four read-only pkinative-mcp tools. inspect_ocsp_request and inspect_timestamp_request read what a request asks, from each CertID and the nonce to the imprint, the policy and certReq; inspect_attribute_certificate reads the holder, the issuer, the validity, the attributes and the extensions of an RFC 5755 attribute certificate, and verify_attribute_certificate_signature checks its signature against the AC issuer's certificate. The engine reads and answers nothing. Limits: the signature of a signed OCSP request is exposed, not verified; no response, token or RFC 5755 §5 verdict is produced.</desc>
+
+  <defs>
+    <marker id="ucrr-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="ucrr-ah-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="560" fill="#F8FAFC"/>
+  <text x="480" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Reading a request and an attribute certificate</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">four read-only tools · the agent reads what is asked or asserted; the server answers nothing — pkinative-mcp 1.1.0</text>
+
+  <!-- Result path: the description back to the agent (routed above the row) -->
+  <path d="M420 116 L420 100 L125 100 L125 114" fill="none" stroke="#16A34A" stroke-width="1.75" stroke-dasharray="6 5" marker-end="url(#ucrr-ah-green)"/>
+  <text x="480" y="92" text-anchor="middle" font-size="11" fill="#15803D">tools/call result: what the bytes say — read before anything is sent, answered or trusted</text>
+
+  <!-- Agent -->
+  <rect x="40" y="116" width="170" height="124" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.25"/>
+  <text x="125" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Agent</text>
+  <text x="125" y="158" text-anchor="middle" font-size="11.5" fill="#64748B">handed bytes to read</text>
+  <rect x="52" y="168" width="146" height="42" rx="8" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.25"/>
+  <text x="125" y="185" text-anchor="middle" font-size="11" fill="#4F46E5">picks among</text>
+  <text x="125" y="201" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730A3">four read-only tools</text>
+  <text x="125" y="228" text-anchor="middle" font-size="11.5" fill="#64748B">“what does this ask?”</text>
+
+  <line x1="210" y1="178" x2="238" y2="178" stroke="#475569" stroke-width="1.75" marker-end="url(#ucrr-ah)"/>
+
+  <!-- The bytes the agent was handed -->
+  <rect x="40" y="264" width="170" height="128" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="125" y="285" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">The bytes to read</text>
+  <text x="125" y="302" text-anchor="middle" font-size="11.5" fill="#64748B">built here, or received</text>
+  <text x="125" y="324" text-anchor="middle" font-size="11" fill="#64748B">an OCSP request,</text>
+  <text x="125" y="340" text-anchor="middle" font-size="11" fill="#64748B">a time-stamp request,</text>
+  <text x="125" y="356" text-anchor="middle" font-size="11" fill="#64748B">an attribute certificate</text>
+  <text x="125" y="372" text-anchor="middle" font-size="11" fill="#64748B">and its issuer's certificate</text>
+
+  <line x1="210" y1="328" x2="238" y2="328" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ucrr-ah)"/>
+
+  <!-- Server -->
+  <rect x="240" y="116" width="360" height="276" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.25"/>
+  <text x="420" y="137" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E40AF">pkinative-mcp — four readOnly tools</text>
+  <rect x="252" y="146" width="336" height="52" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.25"/>
+  <text x="420" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">1 · inspect_ocsp_request</text>
+  <text x="420" y="185" text-anchor="middle" font-size="11" fill="#3B82F6">each CertID · requestor · nonce · signature exposed</text>
+  <rect x="252" y="206" width="336" height="52" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.25"/>
+  <text x="420" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">2 · inspect_timestamp_request</text>
+  <text x="420" y="245" text-anchor="middle" font-size="11" fill="#3B82F6">imprint · policy · nonce · certReq · extensions</text>
+  <rect x="252" y="266" width="336" height="52" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.25"/>
+  <text x="420" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">3 · inspect_attribute_certificate</text>
+  <text x="420" y="305" text-anchor="middle" font-size="11" fill="#3B82F6">holder · issuer · validity · attributes · extensions</text>
+  <rect x="252" y="326" width="336" height="52" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.25"/>
+  <text x="420" y="346" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">4 · verify_attribute_certificate_signature</text>
+  <text x="420" y="365" text-anchor="middle" font-size="11" fill="#3B82F6">attributeCertificate + issuer → one signature</text>
+
+  <line x1="600" y1="178" x2="628" y2="178" stroke="#475569" stroke-width="1.75" marker-end="url(#ucrr-ah)"/>
+
+  <!-- Engine -->
+  <rect x="630" y="116" width="290" height="132" rx="10" fill="#ECFEFF" stroke="#5EBECF" stroke-width="1.5"/>
+  <text x="775" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#155E75">pkinative engine</text>
+  <text x="775" y="164" text-anchor="middle" font-size="11.5" fill="#0E7490">Requests (RFC 6960, RFC 3161): reads</text>
+  <text x="775" y="182" text-anchor="middle" font-size="11.5" fill="#0E7490">what is asked, and answers nothing</text>
+  <text x="775" y="206" text-anchor="middle" font-size="11.5" fill="#0E7490">Attribute certificate (RFC 5755 §4): reads</text>
+  <text x="775" y="224" text-anchor="middle" font-size="11.5" fill="#0E7490">it, and checks one signature</text>
+
+  <!-- The edge that does not exist: an answer -->
+  <line x1="775" y1="248" x2="775" y2="292" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <line x1="765" y1="260" x2="785" y2="280" stroke="#DC2626" stroke-width="2.5"/>
+  <line x1="785" y1="260" x2="765" y2="280" stroke="#DC2626" stroke-width="2.5"/>
+
+  <rect x="630" y="292" width="290" height="100" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="775" y="318" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991B1B">A response, a token, a verdict</text>
+  <line data-overlap="intentional" x1="668" y1="313" x2="882" y2="313" stroke="#DC2626" stroke-width="2"/>
+  <text x="775" y="342" text-anchor="middle" font-size="11" fill="#B91C1C">never produced — no OCSP response,</text>
+  <text x="775" y="358" text-anchor="middle" font-size="11" fill="#B91C1C">no time-stamp token, and RFC 5755 §5</text>
+  <text x="775" y="374" text-anchor="middle" font-size="11" fill="#B91C1C">validation is the caller's composition</text>
+
+  <!-- Guarantees -->
+  <rect x="40" y="414" width="880" height="56" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+  <text x="480" y="437" text-anchor="middle" font-size="12" font-weight="600" fill="#166534">All four tools are annotated readOnly: they describe the bytes they are given and write nothing.</text>
+  <text x="480" y="457" text-anchor="middle" font-size="12" fill="#16A34A">The PEM label ATTRIBUTE CERTIFICATE is read by the two attribute-certificate tools; a time-stamp request is always read as DER.</text>
+
+  <!-- Limits -->
+  <rect x="40" y="482" width="880" height="52" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="480" y="503" text-anchor="middle" font-size="12" fill="#475569">Limits: the signature of a signed OCSP request is exposed, not verified, and no tool answers a request or issues a token.</text>
+  <text x="480" y="522" text-anchor="middle" font-size="12" fill="#475569">A verified signature is not a valid attribute certificate: RFC 5755 §5 validation is the caller's composition (ADR 0028).</text>
+</svg>

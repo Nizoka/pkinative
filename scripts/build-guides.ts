@@ -217,7 +217,7 @@ ${GUIDES.map((name) => `            <li><a href="${prefix}guides/${name}.html">$
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka${extra}</span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a>${extra}</span>
         <ul class="footer-links" role="list">
           <li><a href="${prefix}sitemap.xml">Sitemap</a></li>
           <li><a href="${prefix}guides/">All guides</a></li>
@@ -315,12 +315,13 @@ export function itemList(items: readonly Crumb[]): Record<string, unknown> {
     };
 }
 
-/** The publisher every page names: the project, with its logo. */
+/** The publisher every page names: 2x2, under the id its own site gives itself, so that both graphs describe one entity. */
 const PUBLISHER = {
     '@type': 'Organization',
-    name: 'pkinative',
-    url: `${SITE}/`,
-    logo: { '@type': 'ImageObject', url: `${SITE}/assets/logo.svg` },
+    '@id': 'https://2x2.fr/#organization',
+    name: '2x2',
+    url: 'https://2x2.fr/',
+    logo: { '@type': 'ImageObject', url: 'https://2x2.fr/icon-512.png' },
 };
 
 /**
@@ -356,7 +357,7 @@ function page(options: { title: string; description: string; path: string; body:
                 headline: heading,
                 description: options.description,
                 inLanguage: 'en',
-                author: { '@type': 'Organization', name: 'Nizoka', url: 'https://github.com/Nizoka' },
+                author: { '@type': 'Person', name: 'Nizoka', url: 'https://github.com/Nizoka' },
                 publisher: PUBLISHER,
                 image: `${SITE}/assets/og-image.png`,
                 mainEntityOfPage: { '@type': 'WebPage', '@id': url },
@@ -655,7 +656,7 @@ ${edges.map((e) => `  ${e}`).join('\n')}
 ${consumers}
 ${boxes}
   <text class="note" x="${x(5) - W / 2}" y="${consumerTop + 15}">separate packages, pinning</text>
-  <text class="note" x="${x(5) - W / 2}" y="${consumerTop + 33}">pkinative ^1.0.0 from npm</text>
+  <text class="note" x="${x(5) - W / 2}" y="${consumerTop + 33}">pkinative ^1.1.0 from npm</text>
   <text class="note" x="${oid.cx + W / 2 + 12}" y="${oid.top + 15}">imports nothing; only</text>
   <text class="note" x="${oid.cx + W / 2 + 12}" y="${oid.top + 33}">getOidName pulls it in</text>
   <text class="note" x="32" y="${height - 56}">Arrows point at each layer's nearest dependencies; AGENTS.md §Architecture lists every permitted import.</text>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="uccq-title uccq-desc" font-family="Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif">
+  <title id="uccq-title">Reading a request before answering it, and an attribute certificate</title>
+  <desc id="uccq-desc">Architecture: pkinative ocsp inspect-request reads an OCSP request, one you are about to send or one a client sent you: each CertID, the requestor, the extensions and the nonce, with the signature of a signed request shown, not verified. pkinative tsp inspect-request reads a time-stamp request: the imprint, the policy, the nonce, certReq and the extensions. pkinative acert inspect reads an RFC 5755 attribute certificate, its holder, issuer, validity, attributes and extensions, and acert verify-signature checks its signature against the AC issuer's certificate. Limits: the CLI reads what is asked and answers nothing, it is no responder and no TSA, and RFC 5755 §5 validation is the caller's composition.</desc>
+
+  <defs>
+    <marker id="uccq-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="560" fill="#F8FAFC"/>
+  <text x="480" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Reading a request before answering it, and an attribute certificate</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">ocsp inspect-request · tsp inspect-request · acert inspect · acert verify-signature — read, never answered (pkinative-cli 1.1.0)</text>
+
+  <!-- Requests -->
+  <rect x="40" y="92" width="430" height="292" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.25"/>
+  <text x="255" y="116" text-anchor="middle" font-size="13.5" font-weight="700" fill="#334155">Requests — read what is asked</text>
+  <text x="255" y="134" text-anchor="middle" font-size="11.5" fill="#64748B">one you are about to send, or one a client sent you</text>
+
+  <rect x="56" y="146" width="398" height="102" rx="10" fill="#ECFEFF" stroke="#5EBECF" stroke-width="1.25"/>
+  <text x="255" y="170" text-anchor="middle" font-size="13.5" font-weight="700" fill="#155E75">pkinative ocsp inspect-request req.der</text>
+  <text x="255" y="190" text-anchor="middle" font-size="11.5" fill="#0E7490">each CertID with its encoded bytes · the requestor</text>
+  <text x="255" y="206" text-anchor="middle" font-size="11.5" fill="#0E7490">the extensions · the nonce, 1 to 128 octets</text>
+  <text x="255" y="228" text-anchor="middle" font-size="11.5" font-weight="600" fill="#155E75">a signed request: its signature shown, not verified</text>
+
+  <rect x="56" y="264" width="398" height="104" rx="10" fill="#ECFEFF" stroke="#5EBECF" stroke-width="1.25"/>
+  <text x="255" y="288" text-anchor="middle" font-size="13.5" font-weight="700" fill="#155E75">pkinative tsp inspect-request stamp.tsq</text>
+  <text x="255" y="308" text-anchor="middle" font-size="11.5" fill="#0E7490">the imprint and its hash algorithm · the policy</text>
+  <text x="255" y="324" text-anchor="middle" font-size="11.5" fill="#0E7490">the nonce · certReq · the extensions</text>
+  <text x="255" y="346" text-anchor="middle" font-size="11.5" font-weight="600" fill="#155E75">tsp verify --request decides if a token answers it</text>
+
+  <!-- Attribute certificate -->
+  <rect x="490" y="92" width="430" height="292" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.25"/>
+  <text x="705" y="116" text-anchor="middle" font-size="13.5" font-weight="700" fill="#334155">Attribute certificate — RFC 5755</text>
+  <text x="705" y="134" text-anchor="middle" font-size="11.5" fill="#64748B">attributes bound to a holder, signed by an AC issuer</text>
+
+  <rect x="506" y="146" width="398" height="102" rx="10" fill="#ECFEFF" stroke="#5EBECF" stroke-width="1.25"/>
+  <text x="705" y="170" text-anchor="middle" font-size="13.5" font-weight="700" fill="#155E75">pkinative acert inspect role.ac.der</text>
+  <text x="705" y="190" text-anchor="middle" font-size="11.5" fill="#0E7490">holder · issuer · validity · the AC-only extensions</text>
+  <text x="705" y="206" text-anchor="middle" font-size="11.5" fill="#0E7490">the six attributes of §4.4, role and clearance among them</text>
+  <text x="705" y="228" text-anchor="middle" font-size="11.5" font-weight="600" fill="#155E75">the profile reported as diagnostics</text>
+
+  <line x1="705" y1="248" x2="705" y2="262" stroke="#475569" stroke-width="1.75" marker-end="url(#uccq-ah)"/>
+
+  <rect x="506" y="264" width="398" height="104" rx="10" fill="#ECFEFF" stroke="#5EBECF" stroke-width="1.25"/>
+  <text x="705" y="288" text-anchor="middle" font-size="13.5" font-weight="700" fill="#155E75">pkinative acert verify-signature role.ac.der</text>
+  <text x="705" y="308" text-anchor="middle" font-size="11.5" fill="#0E7490">--issuer ac-issuer.pem</text>
+  <text x="705" y="324" text-anchor="middle" font-size="11.5" fill="#0E7490">did the AC issuer's key sign this attribute certificate?</text>
+  <text x="705" y="346" text-anchor="middle" font-size="11.5" font-weight="600" fill="#155E75">a yes is one signature, not a valid attribute certificate</text>
+
+  <!-- Guarantees strip -->
+  <rect x="40" y="420" width="880" height="56" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+  <text x="480" y="444" text-anchor="middle" font-size="12.5" font-weight="600" fill="#166534">Read, never answered: the CLI decodes the request or the attribute certificate it is given, offline.</text>
+  <text x="480" y="464" text-anchor="middle" font-size="12.5" fill="#16A34A">It is no OCSP responder and no TSA; acert verify-signature checks one signature against the AC issuer's certificate.</text>
+
+  <!-- Limits strip -->
+  <rect x="40" y="488" width="880" height="48" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="480" y="508" text-anchor="middle" font-size="12" fill="#475569">A signed OCSP request has its signature shown, not verified; a nonce outside 1 to 128 octets is returned as it is and reported.</text>
+  <text x="480" y="526" text-anchor="middle" font-size="12" fill="#475569">No RFC 5755 §5 verdict: the issuer's path, validity, holder binding, targeting and AC revocation are the caller's composition.</text>
+</svg>

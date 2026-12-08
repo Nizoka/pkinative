@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CLI command builder — pkinative playground</title>
-  <meta name="description" content="Assemble a pkinative-cli 1.0.0 command line from the CLI's own capability manifest: every command, subcommand and flag, presets from its samples, live checks for the combinations it refuses with exit 2, and a copyable POSIX or PowerShell line.">
+  <meta name="description" content="Assemble a pkinative-cli 1.1.0 command line from the CLI's own capability manifest: every command, subcommand and flag, presets from its samples, live checks for the combinations it refuses with exit 2, and a copyable POSIX or PowerShell line.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#2563eb">
   <meta property="og:type" content="website">
@@ -59,7 +59,7 @@
         "@id": "https://pkinative.dev/playgrounds/cli.html",
         "url": "https://pkinative.dev/playgrounds/cli.html",
         "name": "CLI command builder — pkinative playground",
-        "description": "Assemble a pkinative-cli 1.0.0 command line from the CLI's own capability manifest: every command, subcommand and flag, presets from its samples, live checks for the combinations it refuses with exit 2, and a copyable POSIX or PowerShell line.",
+        "description": "Assemble a pkinative-cli 1.1.0 command line from the CLI's own capability manifest: every command, subcommand and flag, presets from its samples, live checks for the combinations it refuses with exit 2, and a copyable POSIX or PowerShell line.",
         "inLanguage": "en",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any (browser-based)",
@@ -70,9 +70,15 @@
           "priceCurrency": "USD"
         },
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://2x2.fr/#organization",
+          "name": "2x2",
+          "url": "https://2x2.fr/"
         },
         "isPartOf": {
           "@type": "WebSite",
@@ -82,7 +88,7 @@
         "about": {
           "@type": "SoftwareApplication",
           "name": "pkinative-cli",
-          "softwareVersion": "1.0.0",
+          "softwareVersion": "1.1.0",
           "applicationCategory": "DeveloperApplication",
           "operatingSystem": "Node.js",
           "url": "https://github.com/Nizoka/pkinative-cli"
@@ -129,13 +135,13 @@
 
     <div class="guide-content">
       <h1>CLI command builder</h1>
-      <p>Pick a command, fill in its flags, copy the line. The form is generated from <a href="../data/cli-surface.json"><code>cli-surface.json</code></a>, the projection of <code>pkinative schema manifest</code> of pkinative-cli 1.0.0, so it offers the 18 commands and 53 invocations of the published CLI and every flag they accept — no more, no fewer. Combinations the CLI refuses with exit 2 (<code>E_USAGE</code>) are flagged as you type, each with the CLI source line that refuses it. Nothing is executed and nothing leaves this tab.</p>
+      <p>Pick a command, fill in its flags, copy the line. The form is generated from <a href="../data/cli-surface.json"><code>cli-surface.json</code></a>, the projection of <code>pkinative schema manifest</code> of pkinative-cli 1.1.0, so it offers the 19 commands and 57 invocations of the published CLI and every flag they accept — no more, no fewer. Combinations the CLI refuses with exit 2 (<code>E_USAGE</code>) are flagged as you type, each with the line of the CLI's source that refuses it at the release tag, written <code>pkinative-cli@1.1.0 src/&lt;file&gt;:&lt;line&gt;</code>. Nothing is executed and nothing leaves this tab.</p>
     </div>
 
     <div class="pg-toolbar">
       <label class="sr-only" for="preset">Preset</label>
       <select class="pg-picker" id="preset">
-        <option value="">Start from a preset taken from the CLI's samples…</option>
+        <option value="">Start from a preset: a sample of the CLI, or a line of its guide…</option>
       </select>
       <button class="btn btn-secondary" id="reset" type="button">Reset</button>
     </div>
@@ -225,9 +231,9 @@
       <h2 id="reading">Further reading</h2>
       <ul>
         <li><a href="../guides/cli.html">CLI reference</a> — every command and flag, the agent contract, and the <a href="../guides/cli.html#refused-combinations">refused combinations</a> this page checks</li>
-        <li><a href="../guides/use-cases-cli.html">CLI use cases</a> — a CI chain gate, offline revocation, CMS and timestamps in a pipeline, a PKCS#12 audit</li>
+        <li><a href="../guides/use-cases-cli.html">CLI use cases</a> — a CI chain gate, offline revocation, CMS and timestamps in a pipeline, a PKCS#12 audit, reading requests and attribute certificates</li>
         <li><a href="../guides/use-cases.html">Library use cases</a> — the same tasks in TypeScript, on the engine the CLI wraps</li>
-        <li><a href="https://github.com/Nizoka/pkinative-cli" target="_blank" rel="noopener">pkinative-cli on GitHub</a> — the samples every preset comes from</li>
+        <li><a href="https://github.com/Nizoka/pkinative-cli" target="_blank" rel="noopener">pkinative-cli on GitHub</a> — the samples the presets come from; two have none, <code>doctor</code> and <code>schema manifest</code>, and follow the CLI guide</li>
       </ul>
     </div>
   </main>
@@ -288,7 +294,7 @@
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka · engine: <span id="engine-source">none — this page runs nothing</span></span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a> · engine: <span id="engine-source">none — this page runs nothing</span></span>
         <ul class="footer-links" role="list">
           <li><a href="../sitemap.xml">Sitemap</a></li>
           <li><a href="../guides/">All guides</a></li>

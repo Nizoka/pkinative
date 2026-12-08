@@ -78,7 +78,7 @@
   <rect class="box" x="422" y="168" width="116" height="36" rx="8"/>
   <text class="label" x="480" y="191">verify</text>
   <text class="note" x="682" y="51">separate packages, pinning</text>
-  <text class="note" x="682" y="69">pkinative ^1.0.0 from npm</text>
+  <text class="note" x="682" y="69">pkinative ^1.1.0 from npm</text>
   <text class="note" x="810" y="119">imports nothing; only</text>
   <text class="note" x="810" y="137">getOidName pulls it in</text>
   <text class="note" x="32" y="624">Arrows point at each layer's nearest dependencies; AGENTS.md §Architecture lists every permitted import.</text>

@@ -178,7 +178,7 @@ const COUNT_SOURCES = (ctx: RuleContext): string[] => [...new Set([...PROSE_SOUR
 
 const satelliteCounts: Rule = {
     id: 'satellite-counts',
-    summary: 'Every count of a satellite quoted in the README, the root documents, the guides and the site — "34 tools", "seven prompts", "18 commands", "53 invocations", "13 error classes", "21 wrapper codes", "47 subcommands", "the 6 commands that take none", "twelve subjects", "commands in six groups", "tools in six groups", "nine environment variables", in digits or in words — equals packages.pkinative-cli / packages.pkinative-mcp of docs/assets/ecosystem.json (their counts, their inventories) or docs/data/cli-surface.json; a tools, prompts or variables count is read on a line about the MCP server, a commands or error-classes count on a line about the CLI.',
+    summary: 'Every count of a satellite quoted in the README, the root documents, the guides and the site — "N tools", "seven prompts", "N commands", "N invocations", "13 error classes", "21 wrapper codes", "N subcommands", "the 6 commands that take none", "twelve subjects", "commands in six groups", "tools in six groups", "nine environment variables", in digits or in words — equals packages.pkinative-cli / packages.pkinative-mcp of docs/assets/ecosystem.json (their counts, their inventories) or docs/data/cli-surface.json; a tools, prompts or variables count is read on a line about the MCP server, a commands or error-classes count on a line about the CLI.',
     check(ctx) {
         const sat = readSatellites(ctx);
         if ('finding' in sat) return [sat.finding];
@@ -224,7 +224,7 @@ const PIN_TOKEN = new RegExp(`(?<![\\w-])pkinative \\^${TRIPLE}`, 'g');
 
 const satelliteStamps: Rule = {
     id: 'satellite-stamps',
-    summary: 'Every version, release day and engine pin of a satellite written in the README, the root documents, the guides, the playgrounds and their scripts, the use-case diagrams and the surface registries — "pkinative-cli 1.0.0", "pkinative-mcp@1.0.0", "released on 2026-10-08", "pkinative ^1.0.0" — equals packages.<name>.version, .released and .pin of docs/assets/ecosystem.json; a pin on a line about one satellite is that satellite\'s, any other is both\'s; a historical floor ("since pkinative-mcp 1.0.0") is exempt, the changelog and the decision records are not read.',
+    summary: 'Every version, release day and engine pin of a satellite written in the README, the root documents, the guides, the playgrounds and their scripts, the use-case diagrams and the surface registries — "pkinative-cli X.Y.Z", "pkinative-mcp@X.Y.Z", "released on YYYY-MM-DD", "pkinative ^X.Y.Z" — equals packages.<name>.version, .released and .pin of docs/assets/ecosystem.json; a pin on a line about one satellite is that satellite\'s, any other is both\'s; a historical floor ("since pkinative-mcp X.Y.Z") is exempt, the changelog and the decision records are not read.',
     check(ctx) {
         const sat = readSatellites(ctx);
         if ('finding' in sat) return [sat.finding];

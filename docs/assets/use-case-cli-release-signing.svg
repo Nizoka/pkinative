@@ -13,7 +13,7 @@
 
   <rect width="960" height="560" fill="#F8FAFC"/>
   <text x="480" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">CMS signature and RFC 3161 timestamp in a release pipeline</text>
-  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">cms sign · cms inspect · tsp request · cms add-timestamp · cms verify --at-timestamp (pkinative-cli 1.0.0)</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">cms sign · cms inspect · tsp request · cms add-timestamp · cms verify --at-timestamp (pkinative-cli 1.1.0)</text>
 
   <!-- Row 1: sign, then stamp the signature value -->
   <rect x="40" y="92" width="200" height="116" rx="10" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="1.25"/>

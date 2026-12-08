@@ -82,6 +82,7 @@ Inverted, `llms-index-sync` and `sitemap-parity` contend for the same commit.
 | `interop-artefacts.ts`, `interop-tools.ts`, `interop-judge.ts`, `interop-host.ts` | The write direction: what the API writes, how each tool is driven (directly or through WSL), how its answer is judged, and how a tool is found by running it |
 | `pkits.ts`, `pkits-smime.ts` | NIST PKITS read and scored: the paths of level L7, and the signed messages of level L8 — split, linked to their signer's test and held to its path verdict |
 | `prose-language.ts` | The English-only prose detector |
+| `funding.ts`, `bech32.ts` | The `funding` rule of verify-docs: the six files that name a funding channel agree, and the one Bitcoin address passes its BIP-173 checksum (`tests/tools/funding.test.ts`); ported from the satellites |
 | `diagram-geometry.ts`, `chromium.ts` | `verify-diagrams.ts`: the pure geometry analysis (`tests/tools/diagram-geometry.test.ts`) and the browser finder the gate's skip condition shares; both ported from pdfnative |
 | `api-surface.ts` | The public surface fingerprinted from the syntax tree, and the semver classification of a change — `build-api-frozen.ts` and the `api-surface-frozen` rule |
 

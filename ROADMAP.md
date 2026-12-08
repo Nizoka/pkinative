@@ -150,12 +150,12 @@ Consuming pkinative from pdfnative's PAdES and LTV stack is pdfnative's mileston
 
 There is **no external security audit** at 1.0, and the line that once promised one has been removed rather than left to be broken. Neither pdfnative nor zipnative shipped 1.0 with one; what stands in its place is named in SECURITY.md §In place of an external audit — the adversarial release audit (two independent auditors and a verifier that re-derives every finding), the L0–L8 conformance gate over third-party corpora and the pinned text of RFC 5280, 100 % coverage on all four axes and mutation testing, the seeded adversarial suites, and CodeQL, Scorecard and Dependency Review, each on the trigger SECURITY.md names.
 
-## Satellites — separate repositories, both 1.0.0
+## Satellites — separate repositories, both 1.1.0
 
-Published after the engine, as separate repositories and npm packages pinning `pkinative ^1.0.0` — the order both elders used. Each vendors the engine's machine-readable contracts at the tag (the error, reason, diagnostic and limit registries, and for the CLI the frozen API surface, [ADR 0018](docs/adr/0018-what-the-1-x-promise-covers-beyond-its-snapshots.md)); their versions and inventories are recorded in `docs/assets/ecosystem.json → packages` and documented on this site.
+Published after the engine, as separate repositories and npm packages pinning `pkinative ^1.1.0` — the order both elders used. Each vendors the engine's machine-readable contracts at the tag (the error, reason, diagnostic and limit registries, and for the CLI the frozen API surface, [ADR 0018](docs/adr/0018-what-the-1-x-promise-covers-beyond-its-snapshots.md)); their versions and inventories are recorded in `docs/assets/ecosystem.json → packages` and documented on this site.
 
-- [x] [`pkinative-cli`](https://github.com/Nizoka/pkinative-cli) 1.0.0 *(published 2026-10-08)* — the `pkinative` command: 18 commands in six groups, 53 invocations reaching every export, a `--json` envelope whose 13 error classes carry the `PKI_*` code verbatim, `--summary` / `--fields` projection, `doctor` / `limits` / `explain` / `schema` / `completion`, passwords never on the command line ([CLI guide](docs/guides/cli.md))
-- [x] [`pkinative-mcp`](https://github.com/Nizoka/pkinative-mcp) 1.0.0 *(published 2026-10-17)* — Model Context Protocol server `io.github.Nizoka/pkinative-mcp`: 34 tools, seven prompts, sandboxed `pkinative://output/` resources, stdio and loopback Streamable HTTP, a negative verdict returned as data, no network call and no key byte returned ([MCP guide](docs/guides/mcp.md))
+- [x] [`pkinative-cli`](https://github.com/Nizoka/pkinative-cli) 1.1.0 *(published 2026-11-29)* — the `pkinative` command: 19 commands in six groups, 57 invocations reaching every export, a `--json` envelope whose 13 error classes carry the `PKI_*` code verbatim, `--summary` / `--fields` projection, `doctor` / `limits` / `explain` / `schema` / `completion`, passwords never on the command line ([CLI guide](docs/guides/cli.md))
+- [x] [`pkinative-mcp`](https://github.com/Nizoka/pkinative-mcp) 1.1.0 *(published 2026-12-05)* — Model Context Protocol server `io.github.Nizoka/pkinative-mcp`: 38 tools, seven prompts, sandboxed `pkinative://output/` resources, stdio and loopback Streamable HTTP, a negative verdict returned as data, no network call and no key byte returned ([MCP guide](docs/guides/mcp.md))
 - [x] The site documents both — guides, use cases, a capability × surface matrix (`docs/data/surfaces.json`), a CLI command builder and an MCP tool explorer — and its playgrounds load the published engine from a CDN ([ADR 0023](docs/adr/0023-playgrounds-load-the-published-package.md))
 
 ## 1.1.x — next, additive by construction
@@ -195,5 +195,6 @@ What the gate and the agents work with. Nothing here changes what the package ex
 
 - **Open an issue** describing the use case and the standard that defines it.
 - **Report a conformance case** with the conformance template — the corpus grows from real certificates.
-- **Sponsor** development through [GitHub Sponsors](https://github.com/sponsors/Nizoka), or by buying a licence of [Plika](https://plika.app), the author's personal-finance application — see [SUPPORT.md](SUPPORT.md).
 - **Contribute** — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Funding sustains the work and does not order it: what GitHub Sponsors, a Plika licence or Bitcoin pays for, and what none of them buys, is in [SUPPORT.md](SUPPORT.md#sparkles-sponsor).

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>pkinative-cli — Command-line reference — pkinative</title>
-  <meta name="description" content="pkinative-cli 1.0.0 puts the whole pkinative engine on the command line: 18 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.0.0, its only runtime dependency.">
+  <meta name="description" content="pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.1.0, its only runtime dependency.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#2563eb">
   <meta property="og:type" content="article">
@@ -12,13 +12,13 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://pkinative.dev/guides/cli.html">
   <meta property="og:title" content="pkinative-cli — Command-line reference — pkinative">
-  <meta property="og:description" content="pkinative-cli 1.0.0 puts the whole pkinative engine on the command line: 18 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.0.0, its only runtime dependency.">
+  <meta property="og:description" content="pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.1.0, its only runtime dependency.">
   <meta property="og:image" content="https://pkinative.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="pkinative-cli — Command-line reference — pkinative">
-  <meta name="twitter:description" content="pkinative-cli 1.0.0 puts the whole pkinative engine on the command line: 18 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.0.0, its only runtime dependency.">
+  <meta name="twitter:description" content="pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.1.0, its only runtime dependency.">
   <meta name="twitter:image" content="https://pkinative.dev/assets/og-image.png">
   <link rel="canonical" href="https://pkinative.dev/guides/cli.html">
   <link rel="alternate" hreflang="en" href="https://pkinative.dev/guides/cli.html">
@@ -59,20 +59,21 @@
       {
         "@type": "TechArticle",
         "headline": "pkinative-cli — Command-line reference",
-        "description": "pkinative-cli 1.0.0 puts the whole pkinative engine on the command line: 18 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.0.0, its only runtime dependency.",
+        "description": "pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.1.0, its only runtime dependency.",
         "inLanguage": "en",
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
         },
         "publisher": {
           "@type": "Organization",
-          "name": "pkinative",
-          "url": "https://pkinative.dev/",
+          "@id": "https://2x2.fr/#organization",
+          "name": "2x2",
+          "url": "https://2x2.fr/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://pkinative.dev/assets/logo.svg"
+            "url": "https://2x2.fr/icon-512.png"
           }
         },
         "image": "https://pkinative.dev/assets/og-image.png",
@@ -116,9 +117,9 @@
     <article id="guide-content" class="guide-content" data-md="cli.md" data-prerendered="true">
 <h1 id="pkinative-cli--command-line-reference">pkinative-cli — Command-line reference</h1>
 <blockquote>
-<p><strong>pkinative-cli 1.0.0 puts the whole pkinative engine on the command line: 18 commands, offline, with a stable <code>--json</code> contract for scripts, CI and AI agents.</strong> It pins pkinative ^1.0.0, its only runtime dependency.</p>
+<p><strong>pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable <code>--json</code> contract for scripts, CI and AI agents.</strong> It pins pkinative ^1.1.0, its only runtime dependency.</p>
 </blockquote>
-<p><a href="https://github.com/Nizoka/pkinative-cli" target="_blank" rel="noopener">pkinative-cli</a> is a thin, strict front end over pkinative. Every PKI decision — parsing, path validation, revocation, signature verification, CMS, timestamps, key import — is the engine&#39;s; the CLI adds what a library deliberately does not do: it reads files and stdin, tells PEM from DER, bounds every read, turns options into flags, writes artefacts safely, renders reports, and maps every failure to one of 13 stable error classes while carrying the engine&#39;s <code>PKI_*</code> code verbatim. Its 18 commands reach every runtime export of the engine release it was built on, 1.0.0 (117: 104 functions, the 7 classes of the <code>PkiError</code> family, 6 constants), and a test in the CLI repository proves it.</p>
+<p><a href="https://github.com/Nizoka/pkinative-cli" target="_blank" rel="noopener">pkinative-cli</a> is a thin, strict front end over pkinative. Every PKI decision — parsing, path validation, revocation, signature verification, CMS, timestamps, key import — is the engine&#39;s; the CLI adds what a library deliberately does not do: it reads files and stdin, tells PEM from DER, bounds every read, turns options into flags, writes artefacts safely, renders reports, and maps every failure to one of 13 stable error classes while carrying the engine&#39;s <code>PKI_*</code> code verbatim. Its 19 commands reach every runtime export of the engine release it was built on, 1.1.0 (121: 108 functions, the 7 classes of the <code>PkiError</code> family, 6 constants), and a test in the CLI repository proves it.</p>
 <table tabindex="0">
 <thead>
 <tr>
@@ -158,6 +159,11 @@
 <td><code>parseCertificationRequest</code>, <code>createCertificationRequest</code>, <code>verifyCertificationRequest</code></td>
 </tr>
 <tr>
+<td><code>acert</code></td>
+<td><code>inspect</code>, <code>verify-signature</code></td>
+<td><code>parseAttributeCertificate</code>, <code>verifyAttributeCertificateSignature</code></td>
+</tr>
+<tr>
 <td><code>chain</code></td>
 <td><code>verify</code>, <code>build</code>, <code>validate</code></td>
 <td><code>verifyCertificateChain</code>; <code>buildCertificatePath</code>; <code>validateCertificatePath</code>, with <code>verifyCertificateSignature</code> on each link</td>
@@ -169,8 +175,8 @@
 </tr>
 <tr>
 <td><code>ocsp</code></td>
-<td><code>request</code>, <code>cert-id</code>, <code>inspect</code>, <code>verify-signature</code>, <code>check</code></td>
-<td><code>createOcspRequest</code>, <code>encodeOcspCertId</code>, <code>parseOcspResponse</code>, <code>verifyOcspSignature</code>, <code>checkOcspStatus</code></td>
+<td><code>request</code>, <code>cert-id</code>, <code>inspect</code>, <code>inspect-request</code>, <code>verify-signature</code>, <code>check</code></td>
+<td><code>createOcspRequest</code>, <code>encodeOcspCertId</code>, <code>parseOcspResponse</code>, <code>parseOcspRequest</code>, <code>verifyOcspSignature</code>, <code>checkOcspStatus</code></td>
 </tr>
 <tr>
 <td><code>cms</code></td>
@@ -179,8 +185,8 @@
 </tr>
 <tr>
 <td><code>tsp</code></td>
-<td><code>request</code>, <code>inspect</code>, <code>verify</code></td>
-<td><code>createTimeStampRequest</code>; <code>parseTimeStampResponse</code>, <code>parseTimeStampToken</code>, <code>parseTstInfo</code>; <code>verifyTimeStampToken</code></td>
+<td><code>request</code>, <code>inspect</code>, <code>inspect-request</code>, <code>verify</code></td>
+<td><code>createTimeStampRequest</code>; <code>parseTimeStampResponse</code>, <code>parseTimeStampToken</code>, <code>parseTstInfo</code>; <code>parseTimeStampRequest</code>; <code>verifyTimeStampToken</code></td>
 </tr>
 <tr>
 <td><code>key</code></td>
@@ -218,15 +224,15 @@
 <td>— (generated from the same command registry as <code>--help</code>)</td>
 </tr>
 </tbody></table>
-<p>That is 53 invocations: 47 subcommands and the 6 commands that take none. The CLI repository&#39;s knowledge base maps every engine export to the invocations that reach it.</p>
+<p>That is 57 invocations: 51 subcommands and the 6 commands that take none. The CLI repository&#39;s knowledge base maps every engine export to the invocations that reach it.</p>
 <h2 id="installation">Installation <a class="heading-anchor" href="#installation" aria-label="Link to this section">#</a></h2>
 <pre><code class="language-bash">npm install --global pkinative-cli
 pkinative doctor
 </code></pre>
-<p>The binary is <code>pkinative</code>. It runs on Node.js <code>^22.22.2 || ^24.14.1 || &gt;=25.8.2</code> — the first releases that fix CVE-2026-21713, a variable-time PKCS#12 MAC comparison in Web Crypto — and <code>pkinative doctor</code> checks that floor. The package has exactly one runtime dependency, pkinative ^1.0.0, imported through one module and never inlined into the CLI&#39;s own CommonJS binary. It declares Node.js only; its CI also smoke-runs the built CLI under Deno and Bun, as information rather than a promise.</p>
-<p>Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release. To check what you installed:</p>
-<pre><code class="language-bash">npm pack pkinative-cli@1.0.0
-gh attestation verify pkinative-cli-1.0.0.tgz --repo Nizoka/pkinative-cli
+<p>The binary is <code>pkinative</code>. It runs on Node.js <code>^22.22.2 || ^24.14.1 || ^25.8.2 || &gt;=26.0.0</code> — the first releases that fix CVE-2026-21713, a variable-time PKCS#12 MAC comparison in Web Crypto — and <code>pkinative doctor</code> checks that floor. The package has exactly one runtime dependency, pkinative ^1.1.0, imported through one module and never inlined into the CLI&#39;s own CommonJS binary. It declares Node.js only; its CI also smoke-runs the built CLI under Deno and Bun, as information rather than a promise.</p>
+<p>Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release; since pkinative-cli 1.1.0 that release has six files — the tarball, <code>SHA256SUMS</code>, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:</p>
+<pre><code class="language-bash">npm pack pkinative-cli@1.1.0
+gh attestation verify pkinative-cli-1.1.0.tgz --repo Nizoka/pkinative-cli
 </code></pre>
 <h2 id="when-to-use-the-cli">When to use the CLI <a class="heading-anchor" href="#when-to-use-the-cli" aria-label="Link to this section">#</a></h2>
 <table tabindex="0">
@@ -281,7 +287,7 @@ pkinative chain verify server.pem --trust root.pem --untrusted ca.pem --json --s
 <li><strong>stderr is the channel.</strong> Notes and diagnostics go there, and under <code>--json</code> (or <code>PKINATIVE_JSON=1</code>) exactly one JSON envelope, as the last line.</li>
 <li><strong><code>--json</code> is agent mode.</strong> Report commands print compact JSON on stdout (the engine&#39;s result in pkinative&#39;s wire form) and the envelope on stderr. <code>--format text|json</code> on a report command overrides the default; <code>--format json</code> without <code>--json</code> prints indented JSON.</li>
 <li><strong>A negative verdict prints its full report on stdout and exits 1 with an envelope</strong> (<code>chain verify</code>, <code>cms verify</code>, <code>ocsp check</code>, …): read both.</li>
-<li><strong><code>--help</code> is text for people</strong> whatever <code>--json</code> says; <code>--version --json</code> prints one object on stdout, <code>{&quot;name&quot;:&quot;pkinative-cli&quot;,&quot;version&quot;:&quot;1.0.0&quot;,&quot;pkinative&quot;:&quot;1.0.0&quot;}</code>. Neither writes an envelope.</li>
+<li><strong><code>--help</code> is text for people</strong> whatever <code>--json</code> says; <code>--version --json</code> prints one object on stdout, <code>{&quot;name&quot;:&quot;pkinative-cli&quot;,&quot;version&quot;:&quot;1.1.0&quot;,&quot;pkinative&quot;:&quot;1.1.0&quot;}</code>. Neither writes an envelope.</li>
 </ul>
 <table tabindex="0">
 <thead>
@@ -307,7 +313,7 @@ pkinative chain verify server.pem --trust root.pem --untrusted ca.pem --json --s
 <td>Interrupted by SIGINT / SIGTERM; the file being written is removed, finished outputs stay</td>
 </tr>
 </tbody></table>
-<p>A status envelope and two error envelopes, as an agent sees them (output of the 1.0.0 binary on the CLI&#39;s own test fixtures):</p>
+<p>A status envelope and two error envelopes, as an agent sees them (output of the 1.1.0 binary on the CLI&#39;s own test fixtures):</p>
 <pre><code class="language-json">{&quot;ok&quot;:true,&quot;command&quot;:&quot;chain verify&quot;,&quot;valid&quot;:true,&quot;pathLength&quot;:3,&quot;signaturesChecked&quot;:true,&quot;diagnostics&quot;:[]}
 {&quot;ok&quot;:false,&quot;command&quot;:&quot;cert inspect&quot;,&quot;error&quot;:{&quot;code&quot;:&quot;E_INPUT&quot;,&quot;message&quot;:&quot;leaf.key.pem holds no CERTIFICATE or X509 CERTIFICATE or TRUSTED CERTIFICATE PEM block (labels present: PRIVATE KEY).&quot;,&quot;pkiCode&quot;:&quot;PKI_PEM_UNEXPECTED_LABEL&quot;,&quot;remedy&quot;:&quot;pkinative pem decode &lt;file&gt; (lists the labels present)&quot;},&quot;diagnostics&quot;:[]}
 {&quot;ok&quot;:false,&quot;command&quot;:&quot;cert inspect&quot;,&quot;error&quot;:{&quot;code&quot;:&quot;E_LIMIT&quot;,&quot;message&quot;:&quot;certificate \&quot;leaf.crt.pem\&quot; exceeds --max-input-bytes (100 bytes; observed at least 1005). Raise the bound only for trusted input.&quot;,&quot;detail&quot;:{&quot;limit&quot;:&quot;maxInputBytes&quot;,&quot;flag&quot;:&quot;--max-input-bytes&quot;,&quot;configured&quot;:100,&quot;observed&quot;:1005},&quot;remedy&quot;:&quot;--max-input-bytes &lt;size&gt; (trusted input only)&quot;},&quot;diagnostics&quot;:[]}
@@ -367,8 +373,8 @@ pkinative chain verify server.pem --trust root.pem --untrusted ca.pem --json --s
 </tr>
 </tbody></table>
 <p>Command-specific success fields — <code>valid</code>, <code>pathLength</code>, <code>signaturesChecked</code>, <code>output</code>, <code>bytes</code> (the DER length of an artefact), <code>encoding</code>, <code>nonce</code>, <code>count</code>, <code>dryRun</code>, … — are listed per invocation by <code>pkinative schema manifest</code>. Without <code>--json</code>, a failure prints <code>error E_&lt;CLASS&gt; (PKI_&lt;CODE&gt;): &lt;message&gt;</code> on stderr, then a <code>remedy: …</code> line when there is one.</p>
-<p><strong>JSON reports use pkinative&#39;s wire form:</strong> <code>bigint</code> becomes a decimal string, <code>Uint8Array</code> lowercase hex, <code>epochMilliseconds</code> stays a number, absent optional members are omitted and member names are unchanged. The CLI adds nothing to an engine result except where it is a CLI view: <code>key</code> and <code>p12</code> reports are allow-list views that never carry key bytes, and command-level wrappers (<code>{ blocks }</code>, <code>{ oids }</code>, <code>{ valid, reasons }</code>) are documented per command.</p>
-<p><strong>Token economy.</strong> <code>--summary</code> prints the command&#39;s minimal JSON shape (codes instead of full reasons, names instead of objects); <code>--fields a,b.c</code> keeps only these dot-paths, a segment on an array mapping over it; an unknown path is omitted, except under an array, where each element it matches nothing in becomes <code>null</code>; <code>--pretty</code> indents; <code>--quiet</code> silences text notes and diagnostics on stderr, while the envelope still carries the diagnostics.</p>
+<p><strong>JSON reports use pkinative&#39;s wire form:</strong> <code>bigint</code> becomes a decimal string, <code>Uint8Array</code> lowercase hex, <code>epochMilliseconds</code> stays a number, absent optional members are omitted and member names are unchanged. The CLI adds nothing to an engine result except where it is a CLI view: <code>key</code> and <code>p12</code> reports are allow-list views that never carry key bytes, and command-level wrappers (<code>{ blocks }</code>, <code>{ oids }</code>, <code>{ valid, reasons }</code>) are documented per command. A report&#39;s <code>kind</code> may be a post-quantum value: one of the three ML-DSA ones, of the twelve SLH-DSA sets or of the three ML-KEM sizes.</p>
+<p><strong>Token economy.</strong> <code>--summary</code> prints the command&#39;s minimal JSON shape (codes instead of full reasons, names instead of objects); <code>--fields a,b.c</code> keeps only these dot-paths, a segment on an array mapping over it; an unknown path is omitted, and so is an array path no element has, while an element that lacks a path its neighbours have becomes <code>null</code>; <code>--pretty</code> indents; <code>--quiet</code> silences text notes and diagnostics on stderr, while the envelope still carries the diagnostics.</p>
 <p><strong>Inputs.</strong> A PKI input is a path, <code>-</code> for stdin, or stdin when the path is absent — refused on an interactive terminal. It is PEM when its first non-blank bytes are <code>-----BEGIN </code>, DER otherwise. Where one object is expected, a PEM file with several matching blocks is refused (<code>E_INPUT</code>) rather than reduced to its first block; <code>pem decode --index</code> extracts one. The repeatable inputs (<code>--trust</code>, <code>--untrusted</code>, <code>--chain</code>, <code>--crl</code>, <code>--ocsp</code>) accept PEM bundles. Time is <code>--at &lt;ISO 8601 | epoch ms | now&gt;</code>, UTC unless zoned: pin it for reproducible verdicts.</p>
 <p><strong>Parsing rules.</strong> Global flags and subcommand flags may sit anywhere on the line; a boolean flag never consumes the next token; <code>--flag=value</code> is the explicit form; a lone <code>-</code> is a value (stdin or stdout); <code>--</code> ends the flags. Short aliases: <code>-i</code> (<code>--input</code>), <code>-o</code> (<code>--output</code>), <code>-f</code> (<code>--format</code>), <code>-q</code>, <code>-h</code>, <code>-V</code>. Each flag is given once unless the manifest marks it repeatable, and a subcommand takes at most the operands the manifest declares, so a verdict never depends on argument order.</p>
 <h3 id="the-schema-subjects">The <code>schema</code> subjects <a class="heading-anchor" href="#the-schema-subjects" aria-label="Link to this section">#</a></h3>
@@ -384,12 +390,12 @@ pkinative chain verify server.pem --trust root.pem --untrusted ca.pem --json --s
 <tbody><tr>
 <td><code>manifest</code></td>
 <td>document</td>
-<td>Commands, flags, operands, exit codes, error classes, the wire form, each invocation&#39;s outputs and envelope status fields</td>
+<td>Commands, flags with their fixed defaults, operands, exit codes, error classes, the wire form, each invocation&#39;s outputs and envelope status fields</td>
 </tr>
 <tr>
 <td><code>errors</code></td>
 <td>document</td>
-<td>The <code>E_*</code> classes and the 57 <code>PKI_*</code> → <code>E_*</code> mappings with their remedies</td>
+<td>The <code>E_*</code> classes and the 58 <code>PKI_*</code> → <code>E_*</code> mappings with their remedies</td>
 </tr>
 <tr>
 <td><code>limits</code></td>
@@ -488,6 +494,10 @@ pkinative schema summary cert inspect
 <td><code>create</code> without <code>--spec</code>, or with no public key (derived from <code>--key</code> only for an unencrypted key)</td>
 </tr>
 <tr>
+<td><code>acert</code></td>
+<td><code>verify-signature</code> without <code>--issuer</code>, once the attribute certificate has been read</td>
+</tr>
+<tr>
 <td><code>chain</code></td>
 <td><code>verify</code>, <code>build</code> or <code>validate</code> without <code>--trust</code>; <code>verify</code> with both <code>--host</code> and <code>--ip</code>; <code>validate</code> without a path</td>
 </tr>
@@ -526,7 +536,7 @@ pkinative schema summary cert inspect
 </tbody></table>
 <p><code>--config</code> together with <code>--no-config</code> is not refused: <code>--no-config</code> wins and the named file is never read.</p>
 <h2 id="error-classes-codes-and-remedies">Error classes, codes and remedies <a class="heading-anchor" href="#error-classes-codes-and-remedies" aria-label="Link to this section">#</a></h2>
-<p>Every failure is one of 13 classes. The engine&#39;s frozen error codes map to them by a fixed table — typed against the engine&#39;s code union, so an engine release that added a code would fail the CLI&#39;s type-check rather than leak as <code>E_RUNTIME</code>; the table of pkinative-cli 1.0.0 holds the codes it was built against, so not the one this engine release adds, which is raised only when an attribute certificate is read and which that CLI never does — and the engine&#39;s code always rides along, verbatim, in <code>error.pkiCode</code>.</p>
+<p>Every failure is one of 13 classes. The engine&#39;s frozen error codes map to them by a fixed table — typed against the engine&#39;s code union, so an engine release that added a code would fail the CLI&#39;s type-check rather than leak as <code>E_RUNTIME</code>; the table of pkinative-cli 1.1.0 holds the 58 codes it was built against — and the engine&#39;s code always rides along, verbatim, in <code>error.pkiCode</code>.</p>
 <table tabindex="0">
 <thead>
 <tr>
@@ -551,7 +561,7 @@ pkinative schema summary cert inspect
 <tr>
 <td><code>E_PARSE</code></td>
 <td>1</td>
-<td>the other 35: every remaining <code>PKI_ASN1_*</code>, <code>PKI_OID_INVALID</code>, <code>PKI_PEM_NO_BLOCK</code>, <code>PKI_PEM_LABEL_MISMATCH</code>, <code>PKI_PEM_UNTERMINATED</code>, <code>PKI_PEM_BASE64_INVALID</code>, the ten <code>PKI_X509_*</code>, <code>PKI_CMS_STRUCTURE_INVALID</code>, <code>PKI_KEY_STRUCTURE_INVALID</code></td>
+<td>the other 36: every remaining <code>PKI_ASN1_*</code>, <code>PKI_OID_INVALID</code>, <code>PKI_PEM_NO_BLOCK</code>, <code>PKI_PEM_LABEL_MISMATCH</code>, <code>PKI_PEM_UNTERMINATED</code>, <code>PKI_PEM_BASE64_INVALID</code>, the eleven <code>PKI_X509_*</code>, <code>PKI_CMS_STRUCTURE_INVALID</code>, <code>PKI_KEY_STRUCTURE_INVALID</code></td>
 <td>The bytes are not the DER, PEM or JSON they claim to be</td>
 </tr>
 <tr>
@@ -615,7 +625,7 @@ pkinative schema summary cert inspect
 <td>Anything else; the CLI&#39;s seeded fuzz suite holds that no input reaches it</td>
 </tr>
 </tbody></table>
-<p><code>E_IO</code>, <code>E_NOT_FOUND</code> and <code>E_VERIFY_FAILED</code> carry no engine code: they are the CLI&#39;s own (a filesystem error, a missing item, a negative verdict whose reasons are in <code>error.reasons</code>). <code>pkinative schema errors</code> prints the whole 57 → 13 table.</p>
+<p><code>E_IO</code>, <code>E_NOT_FOUND</code> and <code>E_VERIFY_FAILED</code> carry no engine code: they are the CLI&#39;s own (a filesystem error, a missing item, a negative verdict whose reasons are in <code>error.reasons</code>). <code>pkinative schema errors</code> prints the whole 58 → 13 table.</p>
 <p><strong>Remedies.</strong> The engine&#39;s messages name library options that do not exist on a command line, so the envelope adds <code>remedy</code> — the flag or command that lifts the refusal. A code absent from this table has no flag-level remedy: the input itself must change. A few call sites give a remedy of their own where the right advice depends on what was being read (<code>cert decode-extension</code>, a legacy-encrypted PKCS#8 <code>--key</code>), and a limit the CLI enforces before the engine runs names its own flag.</p>
 <table tabindex="0">
 <thead>
@@ -654,7 +664,7 @@ pkinative schema summary cert inspect
 </tr>
 <tr>
 <td><code>PKI_X509_EXTENSION_MALFORMED</code></td>
-<td><code>cert inspect --raw-extensions</code> (keeps every extension undecoded)</td>
+<td><code>cert inspect --raw-extensions</code> (keeps every extension undecoded; <code>csr inspect</code> has the flag too, the other readers that raise this code have none)</td>
 </tr>
 <tr>
 <td><code>PKI_KEY_ENCRYPTION_UNSUPPORTED</code></td>
@@ -680,7 +690,7 @@ pkinative explain E_VERIFY_FAILED --json
 pkinative explain --list --kind reason
 </code></pre>
 <h2 id="command-reference">Command reference <a class="heading-anchor" href="#command-reference" aria-label="Link to this section">#</a></h2>
-<p>Eighteen commands in six groups: Encodings (<code>pem</code>, <code>oid</code>, <code>fingerprint</code>, <code>asn1</code>), Certificates (<code>cert</code>, <code>csr</code>), Paths &amp; revocation (<code>chain</code>, <code>crl</code>, <code>ocsp</code>), Signatures &amp; time-stamps (<code>cms</code>, <code>tsp</code>), Keys (<code>key</code>, <code>p12</code>) and Meta (<code>doctor</code>, <code>limits</code>, <code>explain</code>, <code>schema</code>, <code>completion</code>). Every invocation also accepts the <a href="#global-options">global options</a>; the tables below list each subcommand&#39;s own flags, and <code>pkinative &lt;command&gt; --help</code> prints the same reference. A flag marked <em>(repeatable)</em> may be given several times; <code>&lt;file&gt;</code> may be <code>-</code> for stdin.</p>
+<p>Nineteen commands in six groups: Encodings (<code>pem</code>, <code>oid</code>, <code>fingerprint</code>, <code>asn1</code>), Certificates (<code>cert</code>, <code>csr</code>, <code>acert</code>), Paths &amp; revocation (<code>chain</code>, <code>crl</code>, <code>ocsp</code>), Signatures &amp; time-stamps (<code>cms</code>, <code>tsp</code>), Keys (<code>key</code>, <code>p12</code>) and Meta (<code>doctor</code>, <code>limits</code>, <code>explain</code>, <code>schema</code>, <code>completion</code>). Every invocation also accepts the <a href="#global-options">global options</a>; the tables below list each subcommand&#39;s own flags, and <code>pkinative &lt;command&gt; --help</code> prints the same reference. A flag marked <em>(repeatable)</em> may be given several times; <code>&lt;file&gt;</code> may be <code>-</code> for stdin.</p>
 <h3 id="encodings">Encodings <a class="heading-anchor" href="#encodings" aria-label="Link to this section">#</a></h3>
 <h4 id="pkinative-pem"><code>pkinative pem</code> <a class="heading-anchor" href="#pkinative-pem" aria-label="Link to this section">#</a></h4>
 <p>RFC 7468 textual encoding. <code>decode</code> lists every block (label, size, offset, headers), or writes one block&#39;s bytes with <code>--index</code>; <code>encode</code> wraps DER bytes in one block. The global <code>--pem-mode lax</code> tolerates whitespace, line length and RFC 1421 headers; a missing base64 padding is refused in both modes.</p>
@@ -1167,7 +1177,7 @@ pkinative cert check-purpose [&lt;file&gt;] --purpose &lt;name|oid|any&gt; [--ch
 <td>Type of an encrypted key when no certificate or public key tells it: <code>ec-p256</code>, <code>ec-p384</code>, <code>ec-p521</code>, <code>ed25519</code>, <code>ed448</code>, <code>rsa</code>, <code>rsa-pss</code></td>
 </tr>
 <tr>
-<td><code>--hash SHA-256|SHA-384|SHA-512</code></td>
+<td><code>--hash SHA-1|SHA-256|SHA-384|SHA-512</code></td>
 <td>Digest (default: the curve&#39;s, or <code>SHA-256</code>; <code>SHA-1</code> only with <code>--allow-sha1</code>)</td>
 </tr>
 <tr>
@@ -1211,6 +1221,27 @@ pkinative csr verify [&lt;file&gt;]
 <tr>
 <td><code>verify</code></td>
 <td><code>--input</code>, <code>-i &lt;file&gt;</code>; <code>--format</code>, <code>-f</code>. Exit 1 (<code>E_VERIFY_FAILED</code>) when the self-signature does not verify</td>
+</tr>
+</tbody></table>
+<h4 id="pkinative-acert"><code>pkinative acert</code> <a class="heading-anchor" href="#pkinative-acert" aria-label="Link to this section">#</a></h4>
+<p>RFC 5755 attribute certificates. <code>inspect</code> decodes one — holder, issuer, validity, the six attributes of §4.4 and the extensions only an attribute certificate carries — with the profile concerns of §4.2–§4.4 as diagnostics; <code>verify-signature</code> checks its signature against the AC issuer&#39;s certificate. That check says only that the issuer&#39;s key signed it: RFC 5755 §5 validation — the issuer&#39;s path, the holder binding, targeting, revocation — is not computed by the engine and stays the caller&#39;s composition.</p>
+<pre><code class="language-bash">pkinative acert inspect [&lt;file&gt;]
+pkinative acert verify-signature [&lt;file&gt;] --issuer &lt;file&gt;
+</code></pre>
+<table tabindex="0">
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>inspect</code></td>
+<td><code>--input</code>, <code>-i &lt;file&gt;</code> (the attribute certificate, PEM or DER; default the operand); <code>--format</code>, <code>-f text|json</code></td>
+</tr>
+<tr>
+<td><code>verify-signature</code></td>
+<td><code>--input</code>, <code>-i</code>; <code>--issuer &lt;file&gt;</code> (required: the AC issuer&#39;s public-key certificate; without it, <code>E_USAGE</code>, exit 2); <code>--allow-algorithm-mismatch</code> (do not require the outer and inner signature algorithms to be equal); <code>--format</code>, <code>-f</code>. Exit 1 (<code>E_VERIFY_FAILED</code>) when the signature does not verify</td>
 </tr>
 </tbody></table>
 <h3 id="paths--revocation">Paths &amp; revocation <a class="heading-anchor" href="#paths--revocation" aria-label="Link to this section">#</a></h3>
@@ -1344,7 +1375,7 @@ pkinative chain validate --path &lt;leaf&gt; --path &lt;ca&gt;... --trust &lt;ro
 <td>Report format</td>
 </tr>
 </tbody></table>
-<p>The <code>chain</code> envelopes carry <code>valid</code>, <code>pathLength</code> and <code>signaturesChecked</code>; <code>verify --summary</code> prints <code>valid</code>, the reason codes, the path&#39;s subjects, <code>explored</code> and <code>signatureVerifications</code>.</p>
+<p>The <code>chain</code> envelopes carry <code>valid</code>, <code>pathLength</code> and <code>signaturesChecked</code>; <code>verify --summary</code> prints <code>valid</code>, the reason codes, the path&#39;s subjects, <code>explored</code> and <code>signatureVerifications</code>. On a host without ML-DSA, an ML-DSA signature is not checked: <code>chain verify</code> answers <code>E_VERIFY_FAILED</code> with the reason <code>PKI_REASON_SIGNATURE_NOT_CHECKED</code>, while <code>chain validate</code> and <code>verify-signature</code> answer <code>E_UNSUPPORTED</code> with <code>PKI_CRYPTO_KEY_UNSUPPORTED</code>.</p>
 <h4 id="pkinative-crl"><code>pkinative crl</code> <a class="heading-anchor" href="#pkinative-crl" aria-label="Link to this section">#</a></h4>
 <p>RFC 5280 §5 certificate revocation lists. <code>find</code> reports whether a serial is listed and exits 0 either way; <code>check</code> is the verdict — listed, stale, wrong scope or unverified is exit 1 (<code>E_CHECK_FAILED</code>). With <code>--issuer</code> the CRL signature is verified; without it, it counts as unchecked.</p>
 <pre><code class="language-bash">pkinative crl inspect [&lt;crl&gt;]
@@ -1381,6 +1412,7 @@ pkinative crl check [&lt;crl&gt;] --cert &lt;file&gt; [--issuer &lt;ca&gt;] [--d
 <pre><code class="language-bash">pkinative ocsp request --cert &lt;file&gt; --issuer &lt;ca&gt; [--hash SHA-1|SHA-256] [--nonce &lt;hex&gt;|random] [-o req.der]
 pkinative ocsp cert-id --cert &lt;file&gt; --issuer &lt;ca&gt; [--hash SHA-1|SHA-256]
 pkinative ocsp inspect [&lt;response&gt;]
+pkinative ocsp inspect-request [&lt;request&gt;]
 pkinative ocsp verify-signature [&lt;response&gt;] [--responder &lt;cert&gt;]
 pkinative ocsp check [&lt;response&gt;] --cert &lt;file&gt; --issuer &lt;ca&gt; [--responder &lt;cert&gt;] [--nonce &lt;hex&gt;] [--at &lt;instant&gt;]
 </code></pre>
@@ -1402,6 +1434,10 @@ pkinative ocsp check [&lt;response&gt;] --cert &lt;file&gt; --issuer &lt;ca&gt; 
 <tr>
 <td><code>inspect</code></td>
 <td><code>--input</code>, <code>-i &lt;file&gt;</code> (the response, DER or PEM; default the operand); <code>--format</code>, <code>-f text|json</code></td>
+</tr>
+<tr>
+<td><code>inspect-request</code></td>
+<td><code>--input</code>, <code>-i &lt;file&gt;</code> (the request; default the operand); <code>--format</code>, <code>-f text|json</code>. Decodes an OCSP request — each CertID, the requestor, the extensions, the nonce; the signature of a signed request is shown, not verified</td>
 </tr>
 <tr>
 <td><code>verify-signature</code></td>
@@ -1577,6 +1613,7 @@ pkinative cms add-timestamp [&lt;p7s&gt;] --token &lt;tst|tsr&gt; [--signer-inde
 <p>RFC 3161 timestamping, offline: the CLI writes the request and judges the answer; posting it to a TSA is yours (<code>curl --data-binary @req.tsq -H &#39;Content-Type: application/timestamp-query&#39;</code>).</p>
 <pre><code class="language-bash">pkinative tsp request --data &lt;file&gt; | --digest &lt;hex&gt; [--hash SHA-256] [--nonce &lt;n&gt;|random] [--policy &lt;oid&gt;] [-o req.tsq]
 pkinative tsp inspect [&lt;file&gt;] [--as response|token|tstinfo]
+pkinative tsp inspect-request [&lt;file&gt;]
 pkinative tsp verify --response &lt;tsr&gt; | --token &lt;tst&gt; --trust &lt;roots&gt; (--request &lt;tsq&gt; | --data &lt;file&gt; | --digest &lt;hex&gt;)
 </code></pre>
 <table tabindex="0">
@@ -1593,6 +1630,10 @@ pkinative tsp verify --response &lt;tsr&gt; | --token &lt;tst&gt; --trust &lt;ro
 <tr>
 <td><code>inspect</code></td>
 <td><code>--input</code>, <code>-i &lt;file&gt;</code> (default the operand); <code>--as response|token|tstinfo</code> (skip the detection); <code>--format</code>, <code>-f text|json</code></td>
+</tr>
+<tr>
+<td><code>inspect-request</code></td>
+<td><code>--input</code>, <code>-i &lt;file&gt;</code> (the request; default the operand); <code>--format</code>, <code>-f text|json</code>. Decodes a time-stamp request — the imprint, the policy, the nonce, certReq and the extensions</td>
 </tr>
 <tr>
 <td><code>verify</code></td>
@@ -1618,7 +1659,7 @@ pkinative key check [&lt;file&gt;] [--key-type &lt;type&gt;] [--rsa-scheme pkcs1
 </tr>
 <tr>
 <td><code>check</code></td>
-<td><code>--input</code>, <code>-i</code>; <code>--key-type &lt;type&gt;</code> (of an encrypted key: <code>ec-p256</code>, <code>ec-p384</code>, <code>ec-p521</code>, <code>ed25519</code>, <code>ed448</code>, <code>rsa</code>, <code>rsa-pss</code>); <code>--hash SHA-256|SHA-384|SHA-512</code> (the digest the key will sign with); <code>--rsa-scheme pkcs1|pss</code> (required for an RSA key); <code>--salt-length &lt;n&gt;</code>; <code>--password-file &lt;file&gt;</code>; <code>--password-stdin</code>; <code>--format</code>, <code>-f</code></td>
+<td><code>--input</code>, <code>-i</code>; <code>--key-type &lt;type&gt;</code> (of an encrypted key: <code>ec-p256</code>, <code>ec-p384</code>, <code>ec-p521</code>, <code>ed25519</code>, <code>ed448</code>, <code>rsa</code>, <code>rsa-pss</code>); <code>--hash SHA-1|SHA-256|SHA-384|SHA-512</code> (the digest the key will sign with); <code>--rsa-scheme pkcs1|pss</code> (required for an RSA key); <code>--salt-length &lt;n&gt;</code>; <code>--password-file &lt;file&gt;</code>; <code>--password-stdin</code>; <code>--format</code>, <code>-f</code></td>
 </tr>
 </tbody></table>
 <h4 id="pkinative-p12"><code>pkinative p12</code> <a class="heading-anchor" href="#pkinative-p12" aria-label="Link to this section">#</a></h4>
@@ -1801,7 +1842,7 @@ pkinative p12 open [&lt;file&gt;] [--certs-out &lt;bundle.pem&gt;] [--rsa-scheme
 </tr>
 <tr>
 <td><code>PKINATIVE_DEBUG=1</code></td>
-<td>Adds the stack trace of a failure to stderr</td>
+<td>Adds the stack trace of an unexpected <code>E_RUNTIME</code> to stderr, and of no other failure</td>
 </tr>
 <tr>
 <td><code>NO_COLOR</code> / <code>FORCE_COLOR</code> / <code>TERM=dumb</code></td>
@@ -1832,7 +1873,7 @@ pkinative completion fish &gt; ~/.config/fish/completions/pkinative.fish
 <ul>
 <li><strong>Parity with the library.</strong> Parity tests compare the CLI&#39;s JSON output with the library&#39;s own result for <code>cert inspect</code>, <code>csr inspect</code>, <code>crl inspect</code> and <code>find</code>, <code>ocsp inspect</code>, <code>cms inspect</code> and <code>verify</code>, <code>tsp inspect</code>, <code>chain verify</code>, <code>asn1 decode</code>, <code>pem decode</code>, <code>oid list</code> and <code>fingerprint</code>.</li>
 <li><strong>OpenSSL reads what the CLI writes.</strong> An interop suite has OpenSSL accept the certificates and requests the CLI creates (ECDSA, RSA PKCS#1 v1.5, RSA-PSS, Ed25519), verify its CMS signatures and read its OCSP and timestamp requests; it is required in the publish gate.</li>
-<li><strong>Pinned samples.</strong> 57 runnable samples, each as a <code>.sh</code> and a <code>.ps1</code> script, cover every invocation but <code>doctor</code>, and their output is pinned by hash.</li>
+<li><strong>Pinned samples.</strong> 61 runnable samples, each as a <code>.sh</code> and a <code>.ps1</code> script, cover every invocation but <code>doctor</code>, and their output is pinned by hash.</li>
 <li><strong>No unmapped failure.</strong> A seeded fuzz suite holds that no argv or input reaches <code>E_RUNTIME</code>, and coverage is 100 % on statements, branches, functions and lines.</li>
 </ul>
 <h2 id="not-supported">Not supported <a class="heading-anchor" href="#not-supported" aria-label="Link to this section">#</a></h2>
@@ -1882,11 +1923,11 @@ pkinative completion fish &gt; ~/.config/fish/completions/pkinative.fish
 </tbody></table>
 <p>The engine&#39;s own refusals — DSA verification, ETSI long-term signature formats, names compared by §7.1 preparation — are listed in <a href="choose.html#what-it-does-not-do-by-design">the choosing guide</a>.</p>
 <h2 id="versioning">Versioning <a class="heading-anchor" href="#versioning" aria-label="Link to this section">#</a></h2>
-<p>pkinative-cli follows Semantic Versioning, and its agent contract is stable across 1.x: the commands and their flags, the exit codes, the 13 <code>E_*</code> classes and the <code>PKI_*</code> → <code>E_*</code> mapping, the envelope fields, the <code>schema</code> subjects and the configuration keys; fields are only ever added. pkinative-cli 1.0.0, released on 2026-10-08, pins pkinative ^1.0.0; security fixes land on the latest 1.x minor, for as long as the engine&#39;s 1.x line is supported.</p>
+<p>pkinative-cli follows Semantic Versioning, and its agent contract is stable across 1.x: the commands and their flags, the exit codes, the 13 <code>E_*</code> classes and the <code>PKI_*</code> → <code>E_*</code> mapping, the envelope fields, the <code>schema</code> subjects and the configuration keys; fields are only ever added. pkinative-cli 1.1.0, released on 2026-11-29, pins pkinative ^1.1.0; security fixes land on the latest 1.x minor, for as long as the engine&#39;s 1.x line is supported.</p>
 <h2 id="further-reading">Further reading <a class="heading-anchor" href="#further-reading" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><a href="../playgrounds/cli.html">CLI command builder</a> — assemble a command line, checked against the CLI&#39;s refusals, and copy it.</li>
-<li><a href="use-cases-cli.html">CLI use cases</a> — a CI chain gate, offline revocation, a signed and timestamped release, a PKCS#12 audit.</li>
+<li><a href="use-cases-cli.html">CLI use cases</a> — a CI chain gate, offline revocation, a signed and timestamped release, a PKCS#12 audit, requests and attribute certificates read.</li>
 <li><a href="mcp.html">MCP guide</a> — the same engine for AI assistants.</li>
 <li><a href="choose.html#choosing-your-surface">Choosing a library and a surface</a> — library, CLI or MCP server, per capability.</li>
 <li><a href="errors.html">Errors, diagnostics and reasons</a> · <a href="security.html">Security model</a> · <a href="conformance.html">Conformance</a>.</li>
@@ -1950,7 +1991,7 @@ pkinative completion fish &gt; ~/.config/fish/completions/pkinative.fish
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka</span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a></span>
         <ul class="footer-links" role="list">
           <li><a href="../sitemap.xml">Sitemap</a></li>
           <li><a href="../guides/">All guides</a></li>

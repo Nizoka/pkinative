@@ -13,7 +13,7 @@
 
   <rect width="960" height="560" fill="#F8FAFC"/>
   <text x="480" y="42" text-anchor="middle" font-size="21" font-weight="700" fill="#0F172A">Offline revocation</text>
-  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">offline_revocation prompt · the evidence is bytes the agent brings; the server has no network code path — pkinative-mcp 1.0.0</text>
+  <text x="480" y="66" text-anchor="middle" font-size="13" fill="#64748B">offline_revocation prompt · the evidence is bytes the agent brings; the server has no network code path — pkinative-mcp 1.1.0</text>
 
   <!-- Result path: the verdict back to the agent (routed above the row) -->
   <path d="M420 116 L420 100 L125 100 L125 114" fill="none" stroke="#16A34A" stroke-width="1.75" stroke-dasharray="6 5" marker-end="url(#ucor-ah-green)"/>

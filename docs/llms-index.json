@@ -1,13 +1,13 @@
 {
   "$comment": "Index of pkinative’s machine-readable files and guides, with LF-normalised sizes. Regenerate with `npm run docs:llms`; the verify-docs rule llms-index-sync enforces freshness. approxTokens = bytes / 4.",
   "site": "https://pkinative.dev",
-  "verifiedOn": "2026-11-24",
+  "verifiedOn": "2026-12-08",
   "artefacts": [
     {
       "url": "llms.txt",
       "description": "The machine-readable documentation index — the entry point.",
-      "bytes": 6543,
-      "approxTokens": 1636
+      "bytes": 7110,
+      "approxTokens": 1778
     },
     {
       "url": "agent-brief.md",
@@ -18,8 +18,8 @@
     {
       "url": "llms-full.txt",
       "description": "llms.txt, the README and every guide in one text.",
-      "bytes": 454847,
-      "approxTokens": 113712
+      "bytes": 477701,
+      "approxTokens": 119425
     },
     {
       "url": "llms-recipes.txt",
@@ -54,26 +54,26 @@
     {
       "url": "data/surfaces.json",
       "description": "What pkinative does, the exports, CLI commands and MCP tools that do it, and since which version.",
-      "bytes": 16216,
-      "approxTokens": 4054
+      "bytes": 15644,
+      "approxTokens": 3911
     },
     {
       "url": "data/playgrounds.json",
       "description": "The playgrounds: what each runs, its controls by DOM id, and the exports, command lines or tools it drives.",
-      "bytes": 10500,
-      "approxTokens": 2625
+      "bytes": 12128,
+      "approxTokens": 3032
     },
     {
       "url": "data/cli-surface.json",
       "description": "The pkinative-cli command surface — commands, flags, exit codes, error classes — from its own capability manifest.",
-      "bytes": 51317,
-      "approxTokens": 12829
+      "bytes": 54044,
+      "approxTokens": 13511
     },
     {
       "url": "assets/ecosystem.json",
       "description": "Versions, milestones, contracts, corpus pins and counts — the single source of truth.",
-      "bytes": 20947,
-      "approxTokens": 5237
+      "bytes": 21135,
+      "approxTokens": 5284
     }
   ],
   "guides": [
@@ -132,7 +132,7 @@
     },
     {
       "title": "pkinative-cli — Command-line reference",
-      "summary": "pkinative-cli 1.0.0 puts the whole pkinative engine on the command line: 18 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.0.0, its only runtime dependency.",
+      "summary": "pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.1.0, its only runtime dependency.",
       "html": "guides/cli.html",
       "markdown": "guides/cli.md",
       "anchors": [
@@ -160,12 +160,12 @@
         "versioning",
         "further-reading"
       ],
-      "bytes": 65591,
-      "approxTokens": 16398
+      "bytes": 68232,
+      "approxTokens": 17058
     },
     {
       "title": "CLI use cases",
-      "summary": "Four pipelines built from the pkinative-cli samples: a CI gate on a chain and its expiry, revocation checked offline, a signed and timestamped release, and a PKCS#12 audit. Every command below is one a sample runs, or a flag the CLI guide documents.",
+      "summary": "Five pipelines built from the pkinative-cli samples: a CI gate on a chain and its expiry, revocation checked offline, a signed and timestamped release, a PKCS#12 audit, and requests and attribute certificates read. Every command below is one a sample runs, or a flag the CLI guide documents.",
       "html": "guides/use-cases-cli.html",
       "markdown": "guides/use-cases-cli.md",
       "anchors": [
@@ -173,14 +173,15 @@
         "case-2--offline-and-air-gapped-revocation-checking",
         "case-3--cms-signature-and-rfc-3161-timestamp-in-a-release-pipeline",
         "case-4--a-pkcs12-audit-with---password-file",
+        "case-5--reading-a-request-before-answering-it-and-an-attribute-certificate",
         "see-also"
       ],
-      "bytes": 21436,
-      "approxTokens": 5359
+      "bytes": 27940,
+      "approxTokens": 6985
     },
     {
       "title": "pkinative-mcp — AI client integration",
-      "summary": "pkinative-mcp 1.0.0 gives AI assistants the pkinative engine as 34 typed tools, seven prompts and sandboxed file resources, over stdio or loopback Streamable HTTP, with no network access, ever. It pins pkinative ^1.0.0.",
+      "summary": "pkinative-mcp 1.1.0 gives AI assistants the pkinative engine as 38 typed tools, seven prompts and sandboxed file resources, over stdio or loopback Streamable HTTP, with no network access, ever. It pins pkinative ^1.1.0.",
       "html": "guides/mcp.html",
       "markdown": "guides/mcp.md",
       "anchors": [
@@ -209,6 +210,8 @@
         "check_certificate_purpose",
         "inspect_csr",
         "create_csr",
+        "inspect_attribute_certificate",
+        "verify_attribute_certificate_signature",
         "paths-crls-and-ocsp",
         "verify_certificate_chain",
         "build_certificate_path",
@@ -216,6 +219,7 @@
         "inspect_crl",
         "check_crl_revocation",
         "create_ocsp_request",
+        "inspect_ocsp_request",
         "inspect_ocsp_response",
         "check_ocsp_status",
         "cms-and-timestamps",
@@ -224,6 +228,7 @@
         "inspect_cms",
         "amend_cms",
         "create_timestamp_request",
+        "inspect_timestamp_request",
         "inspect_timestamp",
         "verify_timestamp",
         "private-keys-and-pkcs12",
@@ -242,12 +247,12 @@
         "versioning",
         "further-reading"
       ],
-      "bytes": 53398,
-      "approxTokens": 13350
+      "bytes": 58777,
+      "approxTokens": 14694
     },
     {
       "title": "MCP use cases",
-      "summary": "Four conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, and opening keys without leaking a byte.",
+      "summary": "Five conversations built from the pkinative-mcp examples and prompts: triaging a failing TLS chain, issuing a test certificate, checking revocation offline, opening keys without leaking a byte, and reading a request or an attribute certificate.",
       "html": "guides/use-cases-mcp.html",
       "markdown": "guides/use-cases-mcp.md",
       "anchors": [
@@ -255,10 +260,11 @@
         "case-2--issuing-a-test-certificate",
         "case-3--offline-revocation",
         "case-4--opening-keys-safely",
+        "case-5--reading-a-request-and-an-attribute-certificate",
         "see-also"
       ],
-      "bytes": 21859,
-      "approxTokens": 5465
+      "bytes": 28964,
+      "approxTokens": 7241
     },
     {
       "title": "Security model",
@@ -333,8 +339,8 @@
         "reasons",
         "where-the-codes-surface"
       ],
-      "bytes": 41815,
-      "approxTokens": 10454
+      "bytes": 41781,
+      "approxTokens": 10445
     },
     {
       "title": "Choosing a library and a surface",
@@ -350,8 +356,8 @@
         "honest-notes",
         "you-can-switch-later"
       ],
-      "bytes": 19332,
-      "approxTokens": 4833
+      "bytes": 19275,
+      "approxTokens": 4819
     },
     {
       "title": "Migrating from node-forge or pkijs",

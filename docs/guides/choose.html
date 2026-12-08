@@ -62,17 +62,18 @@
         "description": "Choose pkinative for strict, dependency-free PKI in any JavaScript runtime — certificates, paths and revocation, CMS and timestamps, PKCS#8 and PKCS#12 — with every refusal explained by a stable code. Choose another tool for what it will never do, listed below.",
         "inLanguage": "en",
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
         },
         "publisher": {
           "@type": "Organization",
-          "name": "pkinative",
-          "url": "https://pkinative.dev/",
+          "@id": "https://2x2.fr/#organization",
+          "name": "2x2",
+          "url": "https://2x2.fr/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://pkinative.dev/assets/logo.svg"
+            "url": "https://2x2.fr/icon-512.png"
           }
         },
         "image": "https://pkinative.dev/assets/og-image.png",
@@ -256,10 +257,10 @@
 <tr>
 <td><strong><a href="mcp.html">pkinative-mcp</a></strong>, the <code>pkinative-mcp</code> server</td>
 <td>AI assistants and agents in any MCP client — Claude Desktop, Claude Code, Cursor, VS Code, the MCP Inspector, or any local client over stdio or loopback Streamable HTTP</td>
-<td>A conversation needs PKI tools: 34 typed tools, seven prompts and sandboxed file resources, a negative verdict that is data rather than an error, and no key byte or network call, ever. Node.js 22.22.2, 24.14.1 or 25.8.2 and later (the engine&#39;s floor)</td>
+<td>A conversation needs PKI tools: 38 typed tools, seven prompts and sandboxed file resources, a negative verdict that is data rather than an error, and no key byte or network call, ever. Node.js 22.22.2, 24.14.1 or 25.8.2 and later (the engine&#39;s floor)</td>
 </tr>
 </tbody></table>
-<p>The CLI and the MCP server are thin wrappers: neither adds a PKI decision of its own, both pin pkinative ^1.0.0, both carry the engine&#39;s <code>PKI_*</code> codes verbatim, and both reach every runtime export of the engine release they were built on, 1.0.0; the exports 1.1.0 adds reach them with their next minor. What they add is the boundary the engine deliberately lacks — files and exit codes for the CLI, a sandbox and an MCP protocol surface for the server — and the <a href="errors.html#where-the-codes-surface">errors guide</a> shows how one failure looks on each.</p>
+<p>The CLI and the MCP server are thin wrappers: neither adds a PKI decision of its own, both pin pkinative ^1.1.0, both carry the engine&#39;s <code>PKI_*</code> codes verbatim, and both reach every runtime export of the engine release they were built on, 1.1.0. What they add is the boundary the engine deliberately lacks — files and exit codes for the CLI, a sandbox and an MCP protocol surface for the server — and the <a href="errors.html#where-the-codes-surface">errors guide</a> shows how one failure looks on each.</p>
 <p>Every capability <code>docs/data/surfaces.json</code> lists, by surface:</p>
 <table tabindex="0">
 <thead>
@@ -381,8 +382,14 @@
 <tr>
 <td><code>x509-ocsp-request</code></td>
 <td><code>parseOcspRequest</code></td>
-<td>— until the next minor of pkinative-cli (proposed: <code>ocsp inspect-request</code>)</td>
-<td>— until the next minor of pkinative-mcp (proposed: <code>inspect_ocsp_request</code>)</td>
+<td><code>ocsp inspect-request</code></td>
+<td><code>inspect_ocsp_request</code></td>
+</tr>
+<tr>
+<td><code>x509-attribute-certificate</code></td>
+<td><code>parseAttributeCertificate</code>, <code>verifyAttributeCertificateSignature</code></td>
+<td><code>acert inspect</code>, <code>verify-signature</code></td>
+<td><code>inspect_attribute_certificate</code>, <code>verify_attribute_certificate_signature</code></td>
 </tr>
 <tr>
 <td><code>cms-signed-data</code></td>
@@ -399,8 +406,8 @@
 <tr>
 <td><code>cms-timestamp-request</code></td>
 <td><code>parseTimeStampRequest</code></td>
-<td>— until the next minor of pkinative-cli (proposed: <code>tsp inspect-request</code>)</td>
-<td>— until the next minor of pkinative-mcp (proposed: <code>inspect_timestamp_request</code>)</td>
+<td><code>tsp inspect-request</code></td>
+<td><code>inspect_timestamp_request</code></td>
 </tr>
 <tr>
 <td><code>keys-pkcs8</code></td>
@@ -603,7 +610,7 @@
         </div>
       </div>
       <div class="footer-meta">
-        <span>MIT License · © 2026 Nizoka</span>
+        <span>MIT License · © 2026 Nizoka · published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a></span>
         <ul class="footer-links" role="list">
           <li><a href="../sitemap.xml">Sitemap</a></li>
           <li><a href="../guides/">All guides</a></li>

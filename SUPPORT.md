@@ -37,18 +37,36 @@ Interested in contributing? Start with [CONTRIBUTING.md](./CONTRIBUTING.md) and 
 ## :warning: What is *not* supported
 
 - **Private email support** — we do not offer one-on-one support; please use the public issue tracker above so the whole community benefits.
-- **Commercial SLAs** — pkinative is MIT-licensed open source with no warranty. Consider sponsoring or contributing patches if you rely on it heavily.
+- **Commercial SLAs** — pkinative is MIT-licensed open source with no warranty, and no service-level agreement is offered. Consider sponsoring or contributing patches if you rely on it heavily. Integrating pkinative into your product is a separate matter, framed by a written quote: [2x2 services](https://2x2.fr/en/services/).
 - **Legacy Node versions** — only Node.js **22**, **24** and **26** are tested in CI (with Deno, Bun and headless Chromium smoke tests). Node.js below 22 is outside `engines` and is not supported.
 
 ## :sparkles: Sponsor
 
-If pkinative saves you time or money, two things keep its development sustainable:
+If pkinative saves you time or money, three things keep its development sustainable:
 
 - **GitHub Sponsors** — [github.com/sponsors/Nizoka](https://github.com/sponsors/Nizoka), once or monthly.
 - **A Plika licence** — [plika.app](https://plika.app) is the personal-finance application of pkinative's author; buying a licence is another way to
   fund the time spent on the *native* libraries. It is the purchase of that product, not a donation: it buys nothing in pkinative, neither support nor priority.
+- **Bitcoin** — the address [below](#bitcoin).
+
+pkinative is published by [2x2](https://2x2.fr/en/). What GitHub Sponsors or Bitcoin brings is business income of 2x2, not a donation: it comes with no tax receipt,
+and it buys no support, priority or response time. The only counterparts are those the GitHub Sponsors page describes; a payment in Bitcoin has none.
 
 Starring the repository helps too.
+
+### Bitcoin
+
+Native SegWit (bech32, P2WPKH) on the Bitcoin mainnet:
+
+```text
+bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk
+```
+
+BIP-21 URI, to paste into a wallet: `bitcoin:bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk`.
+
+Copy the address from this file in the repository, and check its first and last characters in your wallet before you send: a payment in Bitcoin is not refundable.
+The same address is in [`funding.json`](funding.json) and [README.md](README.md), and `package.json` (`npm fund`) and `.github/FUNDING.yml` link to this section;
+`npm run verify:docs` holds the three copies equal and checks the bech32 checksum (rule `funding`).
 
 ## :email: Contact
 
