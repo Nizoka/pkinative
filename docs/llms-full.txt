@@ -37,8 +37,8 @@ pkinative never implements secret-dependent cryptography in TypeScript; signing 
 
 pkinative is the engine; two published satellites, each its own repository and npm package pinning `pkinative ^1.1.0`, expose it without code. Both run offline and carry pkinative's `PKI_*` codes verbatim.
 
-- [pkinative-cli](https://github.com/Nizoka/pkinative-cli): `npm install --global pkinative-cli`, binary `pkinative` — 19 commands, 57 invocations, `--json` envelope (exit 0 / 1 / 2), 13 error classes, JSON Schemas (`pkinative schema`); agent contract: https://github.com/Nizoka/pkinative-cli/blob/main/docs/AGENT_CONTRACT.md; the release's whole command surface as one file: https://github.com/Nizoka/pkinative-cli/blob/main/docs/assets/surface.json
-- [pkinative-mcp](https://github.com/Nizoka/pkinative-mcp): `npx -y pkinative-mcp`, registry name `io.github.Nizoka/pkinative-mcp` — 38 tools, seven prompts, `pkinative://output/{+path}` resources, stdio and Streamable HTTP; agent contract: https://github.com/Nizoka/pkinative-mcp/blob/main/docs/AGENT_CONTRACT.md; the release's tools, prompts, codes and variables as one file: https://github.com/Nizoka/pkinative-mcp/blob/main/docs/assets/surface.json
+- [pkinative-cli](https://github.com/Nizoka/pkinative-cli): `npm install --global pkinative-cli`, binary `pkinative` — 19 commands, 57 invocations, `--json` envelope (exit 0 / 1 / 2), 13 error classes, JSON Schemas (`pkinative schema`); agent contract: https://github.com/Nizoka/pkinative-cli/blob/main/docs/AGENT_CONTRACT.md; its current command surface as one JSON file: https://raw.githubusercontent.com/Nizoka/pkinative-cli/main/docs/assets/surface.json
+- [pkinative-mcp](https://github.com/Nizoka/pkinative-mcp): `npx -y pkinative-mcp`, registry name `io.github.Nizoka/pkinative-mcp` — 38 tools, seven prompts, `pkinative://output/{+path}` resources, stdio and Streamable HTTP; agent contract: https://github.com/Nizoka/pkinative-mcp/blob/main/docs/AGENT_CONTRACT.md; its current tools, prompts, codes and variables as one JSON file: https://raw.githubusercontent.com/Nizoka/pkinative-mcp/main/docs/assets/surface.json
 - [Playgrounds](https://pkinative.dev/playgrounds/): the library in a browser tab, a CLI command builder and an MCP tool explorer
 
 ## Optional
@@ -250,7 +250,7 @@ pkinative is MIT-licensed and free. Three things fund the time spent on it:
 - **A [Plika](https://plika.app) licence** — the personal-finance application of pkinative's author. It is the purchase of that product, not a donation, and it buys nothing in pkinative: neither support nor priority.
 - **Bitcoin** — `bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk` (native SegWit; the BIP-21 URI and how to check the address are in [SUPPORT.md](SUPPORT.md#bitcoin)).
 
-What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys nothing in pkinative — neither support nor priority. A payment in Bitcoin is not refundable. Integrating pkinative into a product is a separate matter, framed by a written quote: [2x2 services](https://2x2.fr/en/services/).
+What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys no support, priority or response time. The only counterparts are those the GitHub Sponsors page describes; a payment in Bitcoin has none, and is not refundable. Integrating pkinative into a product is a separate matter, framed by a written quote: [2x2 services](https://2x2.fr/en/services/).
 
 Starring the repository helps too. Where to ask a question, report a bug or write to the project: [SUPPORT.md](SUPPORT.md).
 
@@ -1085,7 +1085,7 @@ pkinative doctor
 
 The binary is `pkinative`. It runs on Node.js `^22.22.2 || ^24.14.1 || ^25.8.2 || >=26.0.0` — the first releases that fix CVE-2026-21713, a variable-time PKCS#12 MAC comparison in Web Crypto — and `pkinative doctor` checks that floor. The package has exactly one runtime dependency, pkinative ^1.1.0, imported through one module and never inlined into the CLI's own CommonJS binary. It declares Node.js only; its CI also smoke-runs the built CLI under Deno and Bun, as information rather than a promise.
 
-Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release, whose six files are the tarball, `SHA256SUMS`, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:
+Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release; since pkinative-cli 1.1.0 that release has six files — the tarball, `SHA256SUMS`, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:
 
 ```bash
 npm pack pkinative-cli@1.1.0
@@ -1179,7 +1179,7 @@ Command-specific success fields — `valid`, `pathLength`, `signaturesChecked`, 
 
 | Subject | Kind | Prints |
 |---|---|---|
-| `manifest` | document | Commands, flags, operands, exit codes, error classes, the wire form, each invocation's outputs and envelope status fields |
+| `manifest` | document | Commands, flags with their fixed defaults, operands, exit codes, error classes, the wire form, each invocation's outputs and envelope status fields |
 | `errors` | document | The `E_*` classes and the 58 `PKI_*` → `E_*` mappings with their remedies |
 | `limits` | document | The 22 bounds: flag, kind, effective value |
 | `status` | schema | The `--json` success envelope |
@@ -1212,6 +1212,7 @@ Usage errors are `E_USAGE`, exit 2, and they are detected before anything is wri
 | `cert` | `inspect --extension` with `--raw-extensions`, or naming a kind outside the 19; `create` or `encode <structure>` without `--spec`; `create` with no subject key (it is derived from `--key` only for a self-signed certificate from an unencrypted key); `encode` without one known structure; `encode signature-algorithm` with `--spec`; `decode-extension` without `--oid`, or with both or neither of `--value` and `--input`; `check-name` without exactly one of `--host` and `--ip`; `match-name` without two operands; `check-purpose` without `--purpose` |
 | Signing (`cert create`, `cert encode signature-algorithm`, `csr create`, `cms sign`) | neither or both of `--key` and `--p12`; an RSA key without `--rsa-scheme`; `--rsa-scheme` or `--salt-length` on a non-RSA key; `--salt-length` with `pkcs1`; `pkcs1` for an id-RSASSA-PSS key; `--hash` on Ed25519 or Ed448; `--hash SHA-1` without `--allow-sha1`; an encrypted key or a PKCS#12 without a password; an encrypted key whose type nothing names (`--key-type`, the certificate or the public key) |
 | `csr` | `create` without `--spec`, or with no public key (derived from `--key` only for an unencrypted key) |
+| `acert` | `verify-signature` without `--issuer`, once the attribute certificate has been read |
 | `chain` | `verify`, `build` or `validate` without `--trust`; `verify` with both `--host` and `--ip`; `validate` without a path |
 | `crl` | `find` without exactly one of `--serial` and `--cert`; `verify-signature` without `--issuer`; `check` without `--cert` |
 | `ocsp` | `request` or `cert-id` without `--issuer`; a nonce outside 1–32 octets (RFC 8954), also for `chain verify --ocsp-nonce`; `check` without `--cert` and `--issuer` |
@@ -1257,7 +1258,7 @@ Every failure is one of 13 classes. The engine's frozen error codes map to them 
 | `PKI_STRICT_DIAGNOSTIC` | Drop `--strict`, or fix the producer the diagnostic names |
 | `PKI_CRYPTO_ALGORITHM_REFUSED` | `--allow-sha1` (only for legacy material you already trust) |
 | `PKI_CRYPTO_DECRYPTION_FAILED` | `--password-file <file>` \| `--password-stdin` \| `PKINATIVE_PASSWORD` (check the password) |
-| `PKI_X509_EXTENSION_MALFORMED` | `cert inspect --raw-extensions` (keeps every extension undecoded) |
+| `PKI_X509_EXTENSION_MALFORMED` | `cert inspect --raw-extensions` (keeps every extension undecoded; `csr inspect` has the flag too, the other readers that raise this code have none) |
 | `PKI_KEY_ENCRYPTION_UNSUPPORTED` | From a PKCS#12: convert it once with OpenSSL 3.4 or later (`openssl pkcs12 -in legacy.p12 -legacy -aes256 -out bundle.pem`, then `openssl pkcs12 -export -in bundle.pem -pbmac1_pbkdf2 -out modern.p12`). From a PKCS#8 `--key`: re-encrypt it with PBES2 (`openssl pkcs8 -topk8 -v2 aes-256-cbc -v2prf hmacWithSHA256`) |
 | `PKI_KEY_MAC_UNSUPPORTED` | `--allow-unverified-integrity` (`p12 open`; only for a file whose origin you trust), or re-export it with `openssl pkcs12 -export -pbmac1_pbkdf2` |
 | `PKI_API_MISUSE` | `pkinative <command> --help` (the options given are incomplete or inconsistent for this input) |
@@ -2095,7 +2096,7 @@ Attribute certificate (RFC 5755)
 attribute certificate signature: valid
 ```
 
-`ocsp inspect-request` decodes an RFC 6960 request: each CertID with its encoded bytes, the requestor, the extensions and the nonce. A nonce is 1 to 128 octets (RFC 9654); one outside that range is returned as it is and reported, because refusing it is the responder's decision. A signed request has its signature shown, not verified. `tsp inspect-request` decodes an RFC 3161 request: the message imprint and its hash algorithm, the policy, the nonce, `certReq` and the extensions — an extension it does not recognise is kept. Under `--json` the time-stamp request report carries `version`, `messageImprint` (`hashAlgorithm`, `hashedMessage`), `nonce`, `certReq`, `extensions` and the request's `der`.
+`ocsp inspect-request` decodes an RFC 6960 request: each CertID with its encoded bytes, the requestor, the extensions and the nonce. The nonce of a request read back is 1 to 128 octets (RFC 9654 §2.1, which obsoletes RFC 8954) — `ocsp request` itself still writes 1 to 32, the most a responder written to RFC 8954 accepts; one outside 1 to 128 is returned as it is and reported, because refusing it is the responder's duty and the reader is not the responder. A signed request has its signature shown, not verified. `tsp inspect-request` decodes an RFC 3161 request: the message imprint and its hash algorithm, the policy, the nonce, `certReq` and the extensions — an extension it does not recognise is kept. Under `--json` the time-stamp request report carries `version`, `messageImprint` (`hashAlgorithm`, `hashedMessage`), `policy` and `nonce` when the request has them, `certReq`, `extensions`, `diagnostics` and the request's `der`.
 
 `acert inspect` decodes the holder, the issuer, the validity, the six attributes of RFC 5755 §4.4 — role, group, clearance, access identity, charging identity, service authentication — and the three extensions only an attribute certificate carries (`targetInformation`, `auditIdentity`, `noRevAvail`); what the profile forbids and its ASN.1 module admits is a diagnostic. `acert verify-signature` answers one question: did the key of the certificate given as `--issuer` sign this attribute certificate. It is the engine's check for certificates and CRLs, with the same algorithm-match rule and the same SHA-1 refusal.
 
@@ -2117,9 +2118,9 @@ pkinative acert inspect role.ac.der --json > ac.json
 pkinative acert verify-signature role.ac.der --issuer ac-issuer.pem
 ```
 
-Bytes that are not the DER or PEM structure they claim to be are the class `E_PARSE`, exit 1; a signature that does not verify is a negative verdict, not a parse failure: `acert verify-signature` prints `{"valid":false}` and exits 1 with `E_VERIFY_FAILED`, and without `--issuer` it is a usage error, exit 2.
+Bytes that are not the DER or PEM structure they claim to be are the class `E_PARSE`, exit 1; a signature that does not verify is a negative verdict, not a parse failure: `acert verify-signature` prints `{"valid":false}` and exits 1 with `E_VERIFY_FAILED`; an attribute certificate that parses, given without `--issuer`, is a usage error, exit 2.
 
-**Limits.** The two `inspect-request` commands read what is asked and answer nothing: the CLI is no OCSP responder and no TSA, and whether a token answers a request is for `tsp verify --request` to decide (Case 3). The signature of a signed OCSP request is shown, not verified. `acert` reads and checks one signature, and neither subcommand is a verdict: a signature that verifies says the issuer's key signed the attribute certificate, and RFC 5755 §5 validation — the issuer's own certificate path (`chain verify`), the validity at your instant, the holder binding, targeting and revocation — is the caller's composition ([ADR 0028](../adr/0028-attribute-certificates-are-read-not-judged.md)).
+**Limits.** The two `inspect-request` commands read what is asked and answer nothing: the CLI is no OCSP responder and no TSA, and whether a token answers a request is for `tsp verify --request` to decide (Case 3). The signature of a signed OCSP request is shown, not verified. `acert` reads and checks one signature, and neither subcommand validates the attribute certificate: a signature that verifies says the issuer's key signed the attribute certificate, and RFC 5755 §5 validation — the issuer's own certificate path (`chain verify`), the validity at your instant, the holder binding, targeting and revocation — is the caller's composition ([ADR 0028](../adr/0028-attribute-certificates-are-read-not-judged.md)).
 
 ## See also
 
@@ -2532,7 +2533,7 @@ A refused call is a tool result with `isError: true`, `content[0].text` = `<tool
 | `ENGINE_VERDICT` | A one-call engine operation (opening a PKCS#12 to sign) came back negative; `data.reasons` carries the `PKI_REASON_*` codes |
 | `ENGINE_ERROR` | The engine threw something that is not a `PkiError`: a bug, to report with a reproduction |
 
-Two real results, from the 1.1.0 server. The first `PKI_*` code is raised by the server's own label check before any byte reaches the engine; since pkinative-mcp 1.1.0 its `data` carries `engineError` and `errorClass` all the same, as for each of the six `PKI_*` codes the server raises itself:
+Two real results, from the 1.1.0 server. The first `PKI_*` code is raised by the server's own label check before any byte reaches the engine; since pkinative-mcp 1.1.0 its `data` carries `engineError` all the same, beside the `errorClass` it already had, and each of the six `PKI_*` codes the server raises itself carries both:
 
 ```json
 {"content":[{"type":"text","text":"inspect_certificate failed [PKI_PEM_UNEXPECTED_LABEL]: certificate (fixtures/leaf.key.pem) holds no CERTIFICATE or X509 CERTIFICATE or TRUSTED CERTIFICATE PEM block (labels present: PRIVATE KEY)."}],"isError":true,"_meta":{"error":{"code":"PKI_PEM_UNEXPECTED_LABEL","message":"certificate (fixtures/leaf.key.pem) holds no CERTIFICATE or X509 CERTIFICATE or TRUSTED CERTIFICATE PEM block (labels present: PRIVATE KEY).","data":{"errorClass":"input","engineError":"PkiEncodingError","path":"certificate","remedy":"inspect_private_key reads the PRIVATE KEY block; convert_pem mode:'decode' (lists the labels present)"}}}}
@@ -2797,7 +2798,7 @@ An agent in front of a responder, a time-stamping authority or an authorisation 
 
 `certIdHexes` is the handle to compare with what `create_ocsp_request` wrote and what `check_ocsp_status` is asked about.
 
-The engine reads each CertID with its encoded bytes, the requestor, the extensions and the nonce. A nonce is 1 to 128 octets (RFC 9654); one outside that range is returned as it is and reported, because refusing it is the responder's decision. The signature of a signed request is exposed, not verified.
+The engine reads each CertID with its encoded bytes, the requestor, the extensions and the nonce. The nonce of a request read back is 1 to 128 octets (RFC 9654 §2.1, which obsoletes RFC 8954) — `create_ocsp_request` itself still writes 1 to 32, the most a responder written to RFC 8954 accepts; one outside 1 to 128 is returned as it is and reported, because refusing it is the responder's duty and the reader is not the responder. The signature of a signed request is exposed, not verified.
 
 **Read a time-stamp request** — the message imprint and its hash algorithm, the policy, the nonce, `certReq` and the extensions, an extension the engine does not recognise kept:
 
@@ -3511,7 +3512,7 @@ pkinative reaches you three ways, and all three run the same engine: a verdict, 
 | **[pkinative-cli](cli.md)**, the `pkinative` binary | Shell scripts, CI jobs, operators, and programs in any language that can run a process | Certificates, CRLs and signatures sit on disk or arrive through a pipe, and you want exit codes, `--dry-run` and one JSON envelope per run, offline. Node.js only; keys come from a PKCS#8 or PKCS#12 file, passwords never from argv |
 | **[pkinative-mcp](mcp.md)**, the `pkinative-mcp` server | AI assistants and agents in any MCP client — Claude Desktop, Claude Code, Cursor, VS Code, the MCP Inspector, or any local client over stdio or loopback Streamable HTTP | A conversation needs PKI tools: 38 typed tools, seven prompts and sandboxed file resources, a negative verdict that is data rather than an error, and no key byte or network call, ever. Node.js 22.22.2, 24.14.1 or 25.8.2 and later (the engine's floor) |
 
-The CLI and the MCP server are thin wrappers: neither adds a PKI decision of its own, both pin pkinative ^1.1.0, both carry the engine's `PKI_*` codes verbatim, and both reach every runtime export of the engine release they pin, 1.1.0. What they add is the boundary the engine deliberately lacks — files and exit codes for the CLI, a sandbox and an MCP protocol surface for the server — and the [errors guide](errors.md#where-the-codes-surface) shows how one failure looks on each.
+The CLI and the MCP server are thin wrappers: neither adds a PKI decision of its own, both pin pkinative ^1.1.0, both carry the engine's `PKI_*` codes verbatim, and both reach every runtime export of the engine release they were built on, 1.1.0. What they add is the boundary the engine deliberately lacks — files and exit codes for the CLI, a sandbox and an MCP protocol surface for the server — and the [errors guide](errors.md#where-the-codes-surface) shows how one failure looks on each.
 
 Every capability `docs/data/surfaces.json` lists, by surface:
 

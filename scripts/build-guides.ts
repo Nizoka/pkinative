@@ -357,7 +357,7 @@ function page(options: { title: string; description: string; path: string; body:
                 headline: heading,
                 description: options.description,
                 inLanguage: 'en',
-                author: { '@type': 'Organization', name: 'Nizoka', url: 'https://github.com/Nizoka' },
+                author: { '@type': 'Person', name: 'Nizoka', url: 'https://github.com/Nizoka' },
                 publisher: PUBLISHER,
                 image: `${SITE}/assets/og-image.png`,
                 mainEntityOfPage: { '@type': 'WebPage', '@id': url },

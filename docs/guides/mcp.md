@@ -398,7 +398,7 @@ A refused call is a tool result with `isError: true`, `content[0].text` = `<tool
 | `ENGINE_VERDICT` | A one-call engine operation (opening a PKCS#12 to sign) came back negative; `data.reasons` carries the `PKI_REASON_*` codes |
 | `ENGINE_ERROR` | The engine threw something that is not a `PkiError`: a bug, to report with a reproduction |
 
-Two real results, from the 1.1.0 server. The first `PKI_*` code is raised by the server's own label check before any byte reaches the engine; since pkinative-mcp 1.1.0 its `data` carries `engineError` and `errorClass` all the same, as for each of the six `PKI_*` codes the server raises itself:
+Two real results, from the 1.1.0 server. The first `PKI_*` code is raised by the server's own label check before any byte reaches the engine; since pkinative-mcp 1.1.0 its `data` carries `engineError` all the same, beside the `errorClass` it already had, and each of the six `PKI_*` codes the server raises itself carries both:
 
 ```json
 {"content":[{"type":"text","text":"inspect_certificate failed [PKI_PEM_UNEXPECTED_LABEL]: certificate (fixtures/leaf.key.pem) holds no CERTIFICATE or X509 CERTIFICATE or TRUSTED CERTIFICATE PEM block (labels present: PRIVATE KEY)."}],"isError":true,"_meta":{"error":{"code":"PKI_PEM_UNEXPECTED_LABEL","message":"certificate (fixtures/leaf.key.pem) holds no CERTIFICATE or X509 CERTIFICATE or TRUSTED CERTIFICATE PEM block (labels present: PRIVATE KEY).","data":{"errorClass":"input","engineError":"PkiEncodingError","path":"certificate","remedy":"inspect_private_key reads the PRIVATE KEY block; convert_pem mode:'decode' (lists the labels present)"}}}}

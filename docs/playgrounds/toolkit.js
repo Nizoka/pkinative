@@ -279,7 +279,8 @@ function extensionSummary(extension) {
 
 function extensionsTable(parent, extensions) {
     if (extensions.length === 0) { note(parent, 'No extensions.'); return; }
-    table(parent, ['Extension', 'OID', 'Critical', 'Value'], extensions.map((e) => [e.kind, e.oid, e.critical ? 'yes' : 'no', { text: extensionSummary(e), wrap: true }]));
+    // An extension pkinative does not decode is still named when the OID registry knows it (the OCSP nonce, for one).
+    table(parent, ['Extension', 'OID', 'Critical', 'Value'], extensions.map((e) => [e.kind === 'unknown' ? getOidName(e.oid) ?? 'unknown' : e.kind, e.oid, e.critical ? 'yes' : 'no', { text: extensionSummary(e), wrap: true }]));
 }
 
 function keySummary(spki) {

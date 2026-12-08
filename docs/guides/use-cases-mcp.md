@@ -226,7 +226,7 @@ An agent in front of a responder, a time-stamping authority or an authorisation 
 
 `certIdHexes` is the handle to compare with what `create_ocsp_request` wrote and what `check_ocsp_status` is asked about.
 
-The engine reads each CertID with its encoded bytes, the requestor, the extensions and the nonce. A nonce is 1 to 128 octets (RFC 9654); one outside that range is returned as it is and reported, because refusing it is the responder's decision. The signature of a signed request is exposed, not verified.
+The engine reads each CertID with its encoded bytes, the requestor, the extensions and the nonce. The nonce of a request read back is 1 to 128 octets (RFC 9654 §2.1, which obsoletes RFC 8954) — `create_ocsp_request` itself still writes 1 to 32, the most a responder written to RFC 8954 accepts; one outside 1 to 128 is returned as it is and reported, because refusing it is the responder's duty and the reader is not the responder. The signature of a signed request is exposed, not verified.
 
 **Read a time-stamp request** — the message imprint and its hash algorithm, the policy, the nonce, `certReq` and the extensions, an extension the engine does not recognise kept:
 

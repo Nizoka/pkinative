@@ -196,7 +196,7 @@ pkinative is MIT-licensed and free. Three things fund the time spent on it:
 - **A [Plika](https://plika.app) licence** — the personal-finance application of pkinative's author. It is the purchase of that product, not a donation, and it buys nothing in pkinative: neither support nor priority.
 - **Bitcoin** — `bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk` (native SegWit; the BIP-21 URI and how to check the address are in [SUPPORT.md](SUPPORT.md#bitcoin)).
 
-What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys nothing in pkinative — neither support nor priority. A payment in Bitcoin is not refundable. Integrating pkinative into a product is a separate matter, framed by a written quote: [2x2 services](https://2x2.fr/en/services/).
+What GitHub Sponsors or Bitcoin brings is business income of [2x2](https://2x2.fr/en/), the publisher of pkinative, not a donation: it comes with no tax receipt and buys no support, priority or response time. The only counterparts are those the GitHub Sponsors page describes; a payment in Bitcoin has none, and is not refundable. Integrating pkinative into a product is a separate matter, framed by a written quote: [2x2 services](https://2x2.fr/en/services/).
 
 Starring the repository helps too. Where to ask a question, report a bug or write to the project: [SUPPORT.md](SUPPORT.md).
 

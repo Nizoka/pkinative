@@ -37,7 +37,7 @@ pkinative doctor
 
 The binary is `pkinative`. It runs on Node.js `^22.22.2 || ^24.14.1 || ^25.8.2 || >=26.0.0` — the first releases that fix CVE-2026-21713, a variable-time PKCS#12 MAC comparison in Web Crypto — and `pkinative doctor` checks that floor. The package has exactly one runtime dependency, pkinative ^1.1.0, imported through one module and never inlined into the CLI's own CommonJS binary. It declares Node.js only; its CI also smoke-runs the built CLI under Deno and Bun, as information rather than a promise.
 
-Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release, whose six files are the tarball, `SHA256SUMS`, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:
+Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release; since pkinative-cli 1.1.0 that release has six files — the tarball, `SHA256SUMS`, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:
 
 ```bash
 npm pack pkinative-cli@1.1.0
@@ -131,7 +131,7 @@ Command-specific success fields — `valid`, `pathLength`, `signaturesChecked`, 
 
 | Subject | Kind | Prints |
 |---|---|---|
-| `manifest` | document | Commands, flags, operands, exit codes, error classes, the wire form, each invocation's outputs and envelope status fields |
+| `manifest` | document | Commands, flags with their fixed defaults, operands, exit codes, error classes, the wire form, each invocation's outputs and envelope status fields |
 | `errors` | document | The `E_*` classes and the 58 `PKI_*` → `E_*` mappings with their remedies |
 | `limits` | document | The 22 bounds: flag, kind, effective value |
 | `status` | schema | The `--json` success envelope |
@@ -164,6 +164,7 @@ Usage errors are `E_USAGE`, exit 2, and they are detected before anything is wri
 | `cert` | `inspect --extension` with `--raw-extensions`, or naming a kind outside the 19; `create` or `encode <structure>` without `--spec`; `create` with no subject key (it is derived from `--key` only for a self-signed certificate from an unencrypted key); `encode` without one known structure; `encode signature-algorithm` with `--spec`; `decode-extension` without `--oid`, or with both or neither of `--value` and `--input`; `check-name` without exactly one of `--host` and `--ip`; `match-name` without two operands; `check-purpose` without `--purpose` |
 | Signing (`cert create`, `cert encode signature-algorithm`, `csr create`, `cms sign`) | neither or both of `--key` and `--p12`; an RSA key without `--rsa-scheme`; `--rsa-scheme` or `--salt-length` on a non-RSA key; `--salt-length` with `pkcs1`; `pkcs1` for an id-RSASSA-PSS key; `--hash` on Ed25519 or Ed448; `--hash SHA-1` without `--allow-sha1`; an encrypted key or a PKCS#12 without a password; an encrypted key whose type nothing names (`--key-type`, the certificate or the public key) |
 | `csr` | `create` without `--spec`, or with no public key (derived from `--key` only for an unencrypted key) |
+| `acert` | `verify-signature` without `--issuer`, once the attribute certificate has been read |
 | `chain` | `verify`, `build` or `validate` without `--trust`; `verify` with both `--host` and `--ip`; `validate` without a path |
 | `crl` | `find` without exactly one of `--serial` and `--cert`; `verify-signature` without `--issuer`; `check` without `--cert` |
 | `ocsp` | `request` or `cert-id` without `--issuer`; a nonce outside 1–32 octets (RFC 8954), also for `chain verify --ocsp-nonce`; `check` without `--cert` and `--issuer` |
@@ -209,7 +210,7 @@ Every failure is one of 13 classes. The engine's frozen error codes map to them 
 | `PKI_STRICT_DIAGNOSTIC` | Drop `--strict`, or fix the producer the diagnostic names |
 | `PKI_CRYPTO_ALGORITHM_REFUSED` | `--allow-sha1` (only for legacy material you already trust) |
 | `PKI_CRYPTO_DECRYPTION_FAILED` | `--password-file <file>` \| `--password-stdin` \| `PKINATIVE_PASSWORD` (check the password) |
-| `PKI_X509_EXTENSION_MALFORMED` | `cert inspect --raw-extensions` (keeps every extension undecoded) |
+| `PKI_X509_EXTENSION_MALFORMED` | `cert inspect --raw-extensions` (keeps every extension undecoded; `csr inspect` has the flag too, the other readers that raise this code have none) |
 | `PKI_KEY_ENCRYPTION_UNSUPPORTED` | From a PKCS#12: convert it once with OpenSSL 3.4 or later (`openssl pkcs12 -in legacy.p12 -legacy -aes256 -out bundle.pem`, then `openssl pkcs12 -export -in bundle.pem -pbmac1_pbkdf2 -out modern.p12`). From a PKCS#8 `--key`: re-encrypt it with PBES2 (`openssl pkcs8 -topk8 -v2 aes-256-cbc -v2prf hmacWithSHA256`) |
 | `PKI_KEY_MAC_UNSUPPORTED` | `--allow-unverified-integrity` (`p12 open`; only for a file whose origin you trust), or re-export it with `openssl pkcs12 -export -pbmac1_pbkdf2` |
 | `PKI_API_MISUSE` | `pkinative <command> --help` (the options given are incomplete or inconsistent for this input) |

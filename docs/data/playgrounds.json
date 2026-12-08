@@ -203,7 +203,7 @@
         {
           "id": "preset",
           "kind": "select",
-          "meaning": "a preset: one of the CLI's sample scripts, a line of the CLI guide, or an invocation new in 1.1.0 written from the command surface"
+          "meaning": "a preset taken from the CLI samples"
         },
         {
           "id": "reset",

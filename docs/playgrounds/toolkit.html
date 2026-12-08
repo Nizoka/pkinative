@@ -70,9 +70,15 @@
           "priceCurrency": "USD"
         },
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://2x2.fr/#organization",
+          "name": "2x2",
+          "url": "https://2x2.fr/"
         },
         "isPartOf": {
           "@type": "WebSite",
@@ -280,7 +286,7 @@
       <ul>
         <li><a href="../guides/use-cases.html#pin-a-public-key-not-a-certificate">Pin a public key, not a certificate</a> and <a href="../guides/use-cases.html#validate-a-chain-and-get-told-everything-that-is-wrong-with-it">validate a chain</a> — the same calls, in TypeScript</li>
         <li><a href="../guides/use-cases.html#ask-a-revocation-list-about-one-certificate">Ask a revocation list about one certificate</a> and <a href="../guides/use-cases.html#ask-a-responder-instead-of-downloading-a-list">ask a responder</a></li>
-        <li><a href="../guides/cli.html">The CLI</a> does all five from a shell — <code>pkinative pem</code>, <code>oid</code>, <code>fingerprint</code>, <code>csr</code>, <code>crl</code>, <code>ocsp</code>, <code>chain verify</code> — and the <a href="./cli.html">command builder</a> writes the line; its <a href="../guides/use-cases-cli.html">use cases</a> run them in CI</li>
+        <li><a href="../guides/cli.html">The CLI</a> does all five from a shell — <code>pkinative pem</code>, <code>oid</code>, <code>fingerprint</code>, <code>csr</code>, <code>acert</code>, <code>crl</code>, <code>ocsp</code>, <code>tsp</code>, <code>chain verify</code> — and the <a href="./cli.html">command builder</a> writes the line; its <a href="../guides/use-cases-cli.html">use cases</a> run them in CI</li>
         <li><a href="../guides/errors.html">The errors guide</a> reads every refusal code, diagnostic and reason</li>
       </ul>
     </div>

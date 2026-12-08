@@ -14,15 +14,17 @@
 
    ── Where the checks come from ───────────────────────────────
    Every check below that says "exit 2" mirrors a usageError() call in
-   the pkinative-cli sources, and names it (file:line) on the page:
-   the line numbers are those of the first release
-   (since pkinative-cli 1.0.0). The form itself is that of
-   pkinative-cli 1.1.0, read from cli-surface.json. The handful of
-   constant lists (key types, extension kinds,
-   cert encode structures, schema subjects, shells) are the CLI's own
-   arrays, cited where they are declared. Refusals that depend on the
-   bytes of a file — an RSA key without --rsa-scheme, an encrypted key
-   without a password — cannot be decided here, and are shown as notes.
+   the pkinative-cli sources at the v1.1.0 tag, and names it on the
+   page as `pkinative-cli@1.1.0 src/<file>:<line>` (CITED_AT below).
+   Every file:line in this script — the checks and the comments — is a
+   line of that tag: a new CLI release moves CITED_AT, and the
+   `satellite-stamps` rule then fails until each citation has been read
+   again at the new tag. The handful of constant lists (key types,
+   extension kinds, cert encode structures, schema subjects, shells)
+   are the CLI's own arrays, cited where they are declared. Refusals
+   that depend on the bytes of a file — an RSA key without
+   --rsa-scheme, an encrypted key without a password — cannot be
+   decided here, and are shown as notes.
 
    ── Passwords ────────────────────────────────────────────────
    The CLI refuses --password, --pass, --passin and --key-password
@@ -100,20 +102,20 @@ const GLOBAL_FLAGS = surface.globalFlags ?? [];
 
 // ── The CLI's own constant lists (cited where they are declared) ──
 
-/** src/utils/signer.ts:38 */
+/** src/utils/signer.ts:39 */
 const KEY_TYPES = ['ec-p256', 'ec-p384', 'ec-p521', 'ed25519', 'ed448', 'rsa', 'rsa-pss'];
 /** src/commands/cert.ts:63 */
 const EXTENSION_KINDS = ['basicConstraints', 'keyUsage', 'extendedKeyUsage', 'subjectAltName', 'issuerAltName', 'subjectKeyIdentifier',
     'authorityKeyIdentifier', 'nameConstraints', 'certificatePolicies', 'policyMappings', 'policyConstraints',
     'inhibitAnyPolicy', 'authorityInfoAccess', 'subjectInfoAccess', 'crlDistributionPoints', 'freshestCRL',
     'signedCertificateTimestampList', 'ocspNoCheck', 'subjectDirectoryAttributes'];
-/** src/commands/registry.ts:91 */
+/** src/commands/registry.ts:100 */
 const CERT_ENCODE_STRUCTURES = ['name', 'name-attribute', 'validity', 'spki', 'algorithm-identifier', 'attribute', 'extension', 'extensions',
     'basic-constraints', 'key-usage', 'extended-key-usage', 'subject-alt-name', 'subject-key-identifier',
     'authority-key-identifier', 'signature-algorithm'];
 /** src/commands/schema.ts:312 */
 const SCHEMA_SUBJECTS = ['manifest', 'errors', 'limits', 'status', 'error', 'asn1-spec', 'cert-spec', 'csr-spec', 'config', 'cert-encode-spec', 'report', 'summary'];
-/** src/commands/completion.ts:227 (pwsh is accepted for powershell) */
+/** src/commands/completion.ts:229 (pwsh is accepted for powershell) */
 const SHELLS = ['bash', 'zsh', 'fish', 'powershell', 'pwsh'];
 /** src/commands/asn1.ts:35 */
 const READ_TYPES = ['boolean', 'integer', 'small-integer', 'enumerated', 'null', 'bit-string', 'octet-string', 'oid', 'relative-oid', 'string', 'time'];
@@ -126,7 +128,7 @@ const SUGGESTIONS = { 'key-type': KEY_TYPES, extension: EXTENSION_KINDS, read: R
 /** The two password flags the form replaces with its password-source control. */
 const PASSWORD_FLAGS = ['password-file', 'password-stdin'];
 
-/** Artefact writers with no default PEM label (src/utils/output.ts:64). */
+/** Artefact writers with no default PEM label (src/utils/output.ts:76). */
 const NO_DEFAULT_LABEL = new Set(['asn1 encode', 'cert encode', 'oid encode', 'ocsp request', 'ocsp cert-id', 'tsp request']);
 /** Artefact writers whose default encoding is raw DER (emitArtifact … defaultEncoding: 'der'). */
 const DER_BY_DEFAULT = new Set(['asn1 encode', 'cms sign', 'cms add-attribute', 'cms add-timestamp', 'ocsp request', 'tsp request']);
@@ -154,7 +156,7 @@ const OPERAND_SUGGESTIONS = { 'cert encode': CERT_ENCODE_STRUCTURES, completion:
 
 /**
  * The literal choices of a `a|b|c` value shape, and whether the shape is
- * closed. The placeholder words are the CLI's own (completion.ts:43):
+ * closed. The placeholder words are the CLI's own (completion.ts:45):
  * `hex|random` offers `random`, `instant|now|none` offers `now` and `none`.
  */
 function choicesOf(value) {
@@ -463,7 +465,9 @@ function hexBytes(raw) {
     return clean.length / 2;
 }
 
-const SRC = (where) => `pkinative-cli src/${where}`;
+/** The tag every file:line of this script was read at; a citation prints as `pkinative-cli@1.1.0 src/<file>:<line>`. */
+const CITED_AT = 'pkinative-cli@1.1.0';
+const SRC = (where) => `${CITED_AT} src/${where}`;
 
 function check() {
     const inv = BY_KEY.get(state.key);
@@ -495,8 +499,8 @@ function check() {
         const m = /^(\d+)\s*([a-z]*)$/i.exec(raw);
         const unit = m ? m[2].toLowerCase() : '';
         const ok = m !== null && (bytes ? ['', 'b', 'k', 'kb', 'kib', 'm', 'mb', 'mib', 'g', 'gb', 'gib'].includes(unit) : unit === '');
-        if (!ok) refuse(`\`--${flag.name}\` expects ${bytes ? 'a byte count such as 65536, 64k, 16MiB or 1g' : 'a positive integer'}, got \`${raw}\`.`, 'utils/limits.ts:61');
-        else if (/^0+$/.test(m[1]) || !Number.isSafeInteger(Number(m[1]))) refuse(`\`--${flag.name}\` must be a positive integer no greater than ${String(Number.MAX_SAFE_INTEGER)}: there is no "unbounded".`, 'utils/limits.ts:65');
+        if (!ok) refuse(`\`--${flag.name}\` expects ${bytes ? 'a byte count such as 65536, 64k, 16MiB or 1g' : 'a positive integer'}, got \`${raw}\`.`, 'utils/limits.ts:64');
+        else if (/^0+$/.test(m[1]) || !Number.isSafeInteger(Number(m[1]))) refuse(`\`--${flag.name}\` must be a positive integer no greater than ${String(Number.MAX_SAFE_INTEGER)}: there is no "unbounded".`, 'utils/limits.ts:68');
     }
     for (const name of ['at', 'signing-time']) {
         const raw = f[name];
@@ -511,14 +515,14 @@ function check() {
         else if (Number(raw) < min || Number(raw) > max) refuse(`\`--${name}\` must be between ${String(min)} and ${String(max)}, got ${raw}.`, 'utils/args.ts:194');
     }
     if (f.encoding === 'pem' && !has('label') && NO_DEFAULT_LABEL.has(key)) {
-        refuse('`--encoding pem` needs a PEM label: pass `--label <LABEL>`, or use `--encoding der|hex`.', 'utils/output.ts:64');
+        refuse('`--encoding pem` needs a PEM label: pass `--label <LABEL>`, or use `--encoding der|hex`.', 'utils/output.ts:76');
     }
     const writesDer = (DER_BY_DEFAULT.has(key) && (f.encoding ?? 'der') === 'der')
         || (key === 'pem decode' && has('index') && (f.encoding ?? 'der') === 'der')
         || (key === 'asn1 decode' && has('reencode') && (f.encoding ?? 'der') === 'der')
         || (f.encoding === 'der');
     if (writesDer && (!has('output') || f.output === '-')) {
-        note('This writes raw DER to stdout. The CLI refuses that when stdout is an interactive terminal (exit 2): redirect it, pass `--output <file>`, or choose `--encoding pem|hex`.', 'utils/output.ts:78');
+        note('This writes raw DER to stdout. The CLI refuses that when stdout is an interactive terminal (exit 2): redirect it, pass `--output <file>`, or choose `--encoding pem|hex`.', 'utils/output.ts:90');
     }
     if (g.config && g['no-config']) note('`--no-config` wins: the file `--config` names is never read. The CLI does not refuse the pair.', '');
     if (g.config) note('`--config` naming a file that does not exist is refused (exit 2) — only the real run can see your filesystem.', 'utils/config.ts:110');
@@ -566,7 +570,7 @@ function check() {
             if (has('read') && has('reencode')) refuse('`--read` and `--reencode` are separate modes; pass one.', 'commands/asn1.ts:165');
             if (typeof f.path === 'string' && !f.path.split('.').every((s) => /^\d+$/.test(s))) refuse(`\`--path\` expects dot-separated child indices such as 0.2.1, got \`${f.path}\`.`, 'commands/asn1.ts:112');
             if (has('read') && !READ_TYPES.includes(f.read)) refuse(`\`--read\` expects one of ${READ_TYPES.join('|')}.`, 'utils/args.ts:185');
-            if (f.encoding === 'pem' && !has('label')) note('`--encoding pem` takes its label from the input when the input was PEM; for a DER input, add `--label`.', 'utils/output.ts:64');
+            if (f.encoding === 'pem' && !has('label')) note('`--encoding pem` takes its label from the input when the input was PEM; for a DER input, add `--label`.', 'utils/output.ts:76');
             break;
         case 'asn1 encode':
             if (!has('spec') && ops.length === 0) refuse('`asn1 encode` needs `--spec <file.json>` (or "-" for stdin).', 'commands/asn1.ts:185');
@@ -577,14 +581,14 @@ function check() {
             break;
         case 'cert create':
             if (!has('spec')) refuse('`cert create` needs `--spec <file.json>`.', 'commands/cert.ts:185');
-            if (!has('public-key') && has('issuer')) refuse('The subject public key is needed: pass `--public-key <cert|csr|public key>` (it is derived from `--key` only for a self-signed certificate from an unencrypted key).', 'commands/cert.ts:201');
-            else if (!has('public-key')) note('Without `--public-key`, the subject key is derived from the signing key — which works only for a self-signed certificate from an unencrypted key.', 'commands/cert.ts:201');
+            if (!has('public-key') && has('issuer')) refuse('The subject public key is needed: pass `--public-key <cert|csr|public key>` (it is derived from `--key` only for a self-signed certificate from an unencrypted key).', 'commands/cert.ts:203');
+            else if (!has('public-key')) note('Without `--public-key`, the subject key is derived from the signing key — which works only for a self-signed certificate from an unencrypted key.', 'commands/cert.ts:203');
             break;
         case 'cert encode': {
             const structure = ops[0];
-            if (structure === undefined || !CERT_ENCODE_STRUCTURES.includes(structure)) refuse(`\`cert encode\` takes one structure: ${CERT_ENCODE_STRUCTURES.join(', ')}.`, 'commands/cert.ts:240');
-            else if (structure === 'signature-algorithm' && has('spec')) refuse('`cert encode signature-algorithm` takes no `--spec`: the signer flags (`--key` or `--p12`, `--rsa-scheme`, `--hash`) decide it.', 'commands/cert.ts:244');
-            else if (structure !== 'signature-algorithm' && !has('spec')) refuse(`\`cert encode ${structure}\` needs \`--spec <file.json>\` (or "-").`, 'commands/cert.ts:250');
+            if (structure === undefined || !CERT_ENCODE_STRUCTURES.includes(structure)) refuse(`\`cert encode\` takes one structure: ${CERT_ENCODE_STRUCTURES.join(', ')}.`, 'commands/cert.ts:242');
+            else if (structure === 'signature-algorithm' && has('spec')) refuse('`cert encode signature-algorithm` takes no `--spec`: the signer flags (`--key` or `--p12`, `--rsa-scheme`, `--hash`) decide it.', 'commands/cert.ts:246');
+            else if (structure !== 'signature-algorithm' && !has('spec')) refuse(`\`cert encode ${structure}\` needs \`--spec <file.json>\` (or "-").`, 'commands/cert.ts:252');
             break;
         }
         case 'cert decode-extension':
@@ -611,8 +615,8 @@ function check() {
             if (key === 'chain validate' && !has('path') && ops.length === 0) refuse('`chain validate` needs the path, leaf first: `--path <file>...` or positional files.', 'commands/chain.ts:162');
             if (has('ocsp-nonce')) {
                 const n = hexBytes(f['ocsp-nonce']);
-                if (n < 0) refuse(`\`--ocsp-nonce\` expects hexadecimal, got \`${f['ocsp-nonce']}\`.`, 'commands/ocsp.ts:55');
-                else if (n < 1 || n > 32) refuse(`\`--ocsp-nonce\` takes 1 to 32 octets (RFC 8954 §2.1), got ${String(n)}.`, 'commands/ocsp.ts:56');
+                if (n < 0) refuse(`\`--ocsp-nonce\` expects hexadecimal, got \`${f['ocsp-nonce']}\`.`, 'commands/ocsp.ts:57');
+                else if (n < 1 || n > 32) refuse(`\`--ocsp-nonce\` takes 1 to 32 octets (RFC 8954 §2.1), got ${String(n)}.`, 'commands/ocsp.ts:58');
             }
             if (key === 'chain verify' && !has('host') && !has('ip')) note('No `--host` or `--ip`: the chain is judged without a name. For a TLS peer, that accepts a certificate issued for somebody else.', '');
             if (!has('at') && key !== 'chain build') note('No `--at`: the verdict is taken at the moment the line runs. Pin it for a reproducible result.', '');
@@ -627,65 +631,69 @@ function check() {
         case 'crl check':
             if (!has('cert')) refuse('`crl check` needs `--cert <file>`, the certificate to check.', 'commands/crl.ts:112');
             break;
+        case 'acert verify-signature':
+            // The CLI reads the attribute certificate first (commands/acert.ts:77): this refusal is for an input that parses.
+            if (!has('issuer')) refuse('`acert verify-signature` needs `--issuer <cert>`, the certificate of the AC issuer. The CLI reads the attribute certificate first: one that does not parse is refused for that instead.', 'commands/acert.ts:79');
+            break;
         case 'ocsp request': case 'ocsp cert-id':
-            if (!has('issuer')) refuse(`\`${key}\` needs \`--issuer <cert>\`: the CA that issued the certificate.`, 'commands/ocsp.ts:44');
+            if (!has('issuer')) refuse(`\`${key}\` needs \`--issuer <cert>\`: the CA that issued the certificate.`, 'commands/ocsp.ts:46');
             if (key === 'ocsp request' && has('nonce') && f.nonce !== 'random') {
                 const n = hexBytes(f.nonce);
-                if (n < 0) refuse(`\`--nonce\` expects hexadecimal or "random", got \`${f.nonce}\`.`, 'commands/ocsp.ts:55');
-                else if (n < 1 || n > 32) refuse(`\`--nonce\` takes 1 to 32 octets (RFC 8954 §2.1), got ${String(n)}.`, 'commands/ocsp.ts:56');
+                if (n < 0) refuse(`\`--nonce\` expects hexadecimal or "random", got \`${f.nonce}\`.`, 'commands/ocsp.ts:57');
+                else if (n < 1 || n > 32) refuse(`\`--nonce\` takes 1 to 32 octets (RFC 8954 §2.1), got ${String(n)}.`, 'commands/ocsp.ts:58');
             }
             break;
         case 'ocsp check':
-            if (!has('cert') || !has('issuer')) refuse('`ocsp check` needs `--cert <file>` and `--issuer <file>`.', 'commands/ocsp.ts:157');
+            if (!has('cert') || !has('issuer')) refuse('`ocsp check` needs `--cert <file>` and `--issuer <file>`.', 'commands/ocsp.ts:180');
             if (has('nonce')) {
                 const n = hexBytes(f.nonce);
-                if (n < 0) refuse(`\`--nonce\` expects hexadecimal, got \`${f.nonce}\`.`, 'commands/ocsp.ts:55');
-                else if (n < 1 || n > 32) refuse(`\`--nonce\` takes 1 to 32 octets (RFC 8954 §2.1), got ${String(n)}.`, 'commands/ocsp.ts:56');
+                if (n < 0) refuse(`\`--nonce\` expects hexadecimal, got \`${f.nonce}\`.`, 'commands/ocsp.ts:57');
+                else if (n < 1 || n > 32) refuse(`\`--nonce\` takes 1 to 32 octets (RFC 8954 §2.1), got ${String(n)}.`, 'commands/ocsp.ts:58');
             }
             break;
         case 'cms sign':
             if (has('content') && has('content-digest')) refuse('Give `--content` or `--content-digest`, not both.', 'commands/cms.ts:59');
             else if (!has('content') && !has('content-digest')) refuse('`cms sign` needs `--content <file>` (or `--content-digest <hex>` with `--detached`).', 'commands/cms.ts:73');
             if (has('content-digest') && !has('detached')) refuse('`--content-digest` signs a digest only, so it needs `--detached`.', 'commands/cms.ts:75');
-            if (!has('cert') && !has('p12')) refuse('`cms sign` needs the signer certificate: `--cert <file>` (or a PKCS#12 that holds it).', 'commands/cms.ts:80');
+            if (!has('cert') && !has('p12')) refuse('`cms sign` needs the signer certificate: `--cert <file>` (or a PKCS#12 that holds it).', 'commands/cms.ts:81');
             if (has('content-digest') && hexBytes(f['content-digest']) < 1) refuse(`\`--content-digest\` expects hexadecimal, got \`${f['content-digest']}\`.`, 'commands/cms.ts:51');
             if (typeof f['signing-time'] !== 'string') note('No `--signing-time`: the signature carries the time the line runs. Pin it (or pass `none`) for a reproducible artefact.', 'commands/cms.ts:64');
             break;
         case 'cms verify':
             if (has('content') && has('content-digest')) refuse('Give `--content` or `--content-digest`, not both.', 'commands/cms.ts:59');
             if (has('content-digest') && hexBytes(f['content-digest']) < 1) refuse(`\`--content-digest\` expects hexadecimal, got \`${f['content-digest']}\`.`, 'commands/cms.ts:51');
-            if (!has('trust')) refuse('`cms verify` needs `--trust <file>` (repeatable): the trust anchors.', 'commands/cms.ts:167');
+            if (!has('trust')) refuse('`cms verify` needs `--trust <file>` (repeatable): the trust anchors.', 'commands/cms.ts:159');
             break;
         case 'cms verify-signer':
-            if (!has('cert')) refuse('`cms verify-signer` needs `--cert <file>`: the signer certificate.', 'commands/cms.ts:216');
+            if (!has('cert')) refuse('`cms verify-signer` needs `--cert <file>`: the signer certificate.', 'commands/cms.ts:212');
             break;
         case 'cms add-attribute':
-            if (!has('attribute')) refuse('`cms add-attribute` needs `--attribute <file>`: the DER of one Attribute.', 'commands/cms.ts:232');
+            if (!has('attribute')) refuse('`cms add-attribute` needs `--attribute <file>`: the DER of one Attribute.', 'commands/cms.ts:228');
             break;
         case 'cms add-timestamp':
-            if (!has('token')) refuse('`cms add-timestamp` needs `--token <file>`: a TimeStampToken or a TimeStampResp.', 'commands/cms.ts:242');
+            if (!has('token')) refuse('`cms add-timestamp` needs `--token <file>`: a TimeStampToken or a TimeStampResp.', 'commands/cms.ts:238');
             break;
         case 'tsp request':
-            if (has('data') && has('digest')) refuse('Give `--data` or `--digest`, not both.', 'commands/tsp.ts:48');
-            else if (!has('data') && !has('digest')) refuse('`tsp request` needs `--data <file>` or `--digest <hex>`.', 'commands/tsp.ts:65');
-            if (has('digest') && hexBytes(f.digest) < 1) refuse(`\`--digest\` expects hexadecimal, got \`${f.digest}\`.`, 'commands/tsp.ts:51');
-            if (has('nonce') && !/^(random|\d+|0x[0-9a-f]+)$/i.test(f.nonce)) refuse(`\`--nonce\` expects "random", a decimal or 0x-hex integer, got \`${f.nonce}\`.`, 'commands/tsp.ts:41');
+            if (has('data') && has('digest')) refuse('Give `--data` or `--digest`, not both.', 'commands/tsp.ts:50');
+            else if (!has('data') && !has('digest')) refuse('`tsp request` needs `--data <file>` or `--digest <hex>`.', 'commands/tsp.ts:67');
+            if (has('digest') && hexBytes(f.digest) < 1) refuse(`\`--digest\` expects hexadecimal, got \`${f.digest}\`.`, 'commands/tsp.ts:53');
+            if (has('nonce') && !/^(random|\d+|0x[0-9a-f]+)$/i.test(f.nonce)) refuse(`\`--nonce\` expects "random", a decimal or 0x-hex integer, got \`${f.nonce}\`.`, 'commands/tsp.ts:43');
             break;
         case 'tsp verify': {
             const response = has('response') || (!has('token') && ops.length > 0);
-            if (has('token') === response) refuse('`tsp verify` takes `--token <file>` or `--response <file>` (or a response as an argument) — exactly one.', 'commands/tsp.ts:147');
-            if (!has('trust')) refuse('`tsp verify` needs `--trust <file>` (repeatable): the trust anchors.', 'commands/tsp.ts:149');
-            if (has('data') && has('digest')) refuse('Give `--data` or `--digest`, not both.', 'commands/tsp.ts:48');
-            if (!has('request') && !has('data') && !has('digest')) refuse('`tsp verify` needs what was stamped: `--request <tsq>`, `--data <file>` or `--digest <hex>`.', 'commands/tsp.ts:156');
-            if (has('digest') && hexBytes(f.digest) < 1) refuse(`\`--digest\` expects hexadecimal, got \`${f.digest}\`.`, 'commands/tsp.ts:51');
+            if (has('token') === response) refuse('`tsp verify` takes `--token <file>` or `--response <file>` (or a response as an argument) — exactly one.', 'commands/tsp.ts:173');
+            if (!has('trust')) refuse('`tsp verify` needs `--trust <file>` (repeatable): the trust anchors.', 'commands/tsp.ts:175');
+            if (has('data') && has('digest')) refuse('Give `--data` or `--digest`, not both.', 'commands/tsp.ts:50');
+            if (!has('request') && !has('data') && !has('digest')) refuse('`tsp verify` needs what was stamped: `--request <tsq>`, `--data <file>` or `--digest <hex>`.', 'commands/tsp.ts:182');
+            if (has('digest') && hexBytes(f.digest) < 1) refuse(`\`--digest\` expects hexadecimal, got \`${f.digest}\`.`, 'commands/tsp.ts:53');
             break;
         }
         case 'p12 verify-mac': case 'p12 bags': case 'p12 open':
-            if (pw === '') refuse(`\`${key}\` needs the password: \`--password-file <file>\`, \`--password-stdin\` or \`PKINATIVE_PASSWORD\`.`, 'commands/p12.ts:38');
-            if (key === 'p12 open' && !has('rsa-scheme')) note('If the PKCS#12 holds an RSA key, name its scheme with `--rsa-scheme pkcs1|pss`: without it the report carries `PKI_REASON_PKCS12_RSA_SCHEME_UNSPECIFIED`, the key is not imported, and the CLI then exits 2 (`E_USAGE`). Only the file can tell.', 'utils/pkierr.ts:160');
+            if (pw === '') refuse(`\`${key}\` needs the password: \`--password-file <file>\`, \`--password-stdin\` or \`PKINATIVE_PASSWORD\`.`, 'commands/p12.ts:39');
+            if (key === 'p12 open' && !has('rsa-scheme')) note('If the PKCS#12 holds an RSA key, name its scheme with `--rsa-scheme pkcs1|pss`: without it the report carries `PKI_REASON_PKCS12_RSA_SCHEME_UNSPECIFIED`, the key is not imported, and the CLI then exits 2 (`E_USAGE`). Only the file can tell.', 'utils/pkierr.ts:161');
             break;
         case 'key check':
-            if (pw === '') note('An encrypted key needs its password (`--password-file`, `--password-stdin` or `PKINATIVE_PASSWORD`); an unencrypted one does not. Only the file can tell.', 'utils/signer.ts:138');
+            if (pw === '') note('An encrypted key needs its password (`--password-file`, `--password-stdin` or `PKINATIVE_PASSWORD`); an unencrypted one does not. Only the file can tell.', 'utils/signer.ts:158');
             break;
         case 'explain':
             if (ops.length === 0 && !has('list')) refuse('`explain` takes one code, e.g. `pkinative explain PKI_ASN1_TRUNCATED`, or `--list`.', 'commands/explain.ts:73');
@@ -700,8 +708,8 @@ function check() {
             break;
         }
         case 'completion':
-            if (ops.length === 0) refuse('`completion` takes one shell: bash, zsh, fish or powershell.', 'commands/completion.ts:226');
-            else if (!SHELLS.includes(ops[0])) refuse(`Unsupported shell \`${ops[0]}\`: bash, zsh, fish, powershell.`, 'commands/completion.ts:229');
+            if (ops.length === 0) refuse('`completion` takes one shell: bash, zsh, fish or powershell.', 'commands/completion.ts:228');
+            else if (!SHELLS.includes(ops[0])) refuse(`Unsupported shell \`${ops[0]}\`: bash, zsh, fish, powershell.`, 'commands/completion.ts:231');
             break;
         default:
             break;
@@ -710,20 +718,20 @@ function check() {
     // ── Signing keys (cert create, cert encode signature-algorithm, csr create, cms sign) ──
     const signs = SIGNING.has(key) || (key === 'cert encode' && ops[0] === 'signature-algorithm');
     if (signs) {
-        if (has('key') === has('p12')) refuse(`\`${key}\` needs a signing key: \`--key <pkcs8>\` or \`--p12 <file>\` — exactly one.`, 'utils/signer.ts:112');
-        if (has('p12') && pw === '') refuse('A PKCS#12 file needs its password: `--password-file`, `--password-stdin` or `PKINATIVE_PASSWORD`.', 'utils/signer.ts:177');
-        if (has('key') && pw === '') note('An encrypted `--key` needs its password, and its type (`--key-type`, or the matching certificate or public key). Only the file can tell whether it is encrypted.', 'utils/signer.ts:138');
+        if (has('key') === has('p12')) refuse(`\`${key}\` needs a signing key: \`--key <pkcs8>\` or \`--p12 <file>\` — exactly one.`, 'utils/signer.ts:115');
+        if (has('p12') && pw === '') refuse('A PKCS#12 file needs its password: `--password-file`, `--password-stdin` or `PKINATIVE_PASSWORD`.', 'utils/signer.ts:197');
+        if (has('key') && pw === '') note('An encrypted `--key` needs its password, and its type (`--key-type`, or the matching certificate or public key). Only the file can tell whether it is encrypted.', 'utils/signer.ts:158');
     }
     if (signs || key === 'key check' || key === 'p12 open') {
         const type = f['key-type'];
         if (typeof type === 'string' && !KEY_TYPES.includes(type)) refuse(`\`--key-type\` expects one of ${KEY_TYPES.join('|')}, got \`${type}\`.`, 'utils/args.ts:185');
         const rsa = type === 'rsa' || type === 'rsa-pss';
-        if (typeof type === 'string' && KEY_TYPES.includes(type) && !rsa && (has('rsa-scheme') || has('salt-length'))) refuse('`--rsa-scheme` and `--salt-length` apply to RSA keys only.', 'utils/signer.ts:67');
-        if ((type === 'ed25519' || type === 'ed448') && has('hash')) refuse(`\`--hash\` does not apply to ${type === 'ed25519' ? 'Ed25519' : 'Ed448'}, which hashes internally.`, 'utils/signer.ts:75');
-        if (type === 'rsa' && !has('rsa-scheme')) refuse('An RSA key needs `--rsa-scheme pkcs1|pss`: pkinative has no default RSA signature scheme.', 'utils/signer.ts:80');
-        if (type === 'rsa-pss' && f['rsa-scheme'] === 'pkcs1') refuse('An id-RSASSA-PSS key signs with RSA-PSS only.', 'utils/signer.ts:82');
-        if (f['rsa-scheme'] === 'pkcs1' && has('salt-length')) refuse('`--salt-length` applies to `--rsa-scheme pss` only.', 'utils/signer.ts:83');
-        if (signs && type === undefined && !has('rsa-scheme')) note('If the signing key is RSA, add `--rsa-scheme pkcs1|pss`: the CLI refuses an RSA key without one (exit 2). Only the key file can tell.', 'utils/signer.ts:80');
+        if (typeof type === 'string' && KEY_TYPES.includes(type) && !rsa && (has('rsa-scheme') || has('salt-length'))) refuse('`--rsa-scheme` and `--salt-length` apply to RSA keys only.', 'utils/signer.ts:68');
+        if ((type === 'ed25519' || type === 'ed448') && has('hash')) refuse(`\`--hash\` does not apply to ${type === 'ed25519' ? 'Ed25519' : 'Ed448'}, which hashes internally.`, 'utils/signer.ts:76');
+        if (type === 'rsa' && !has('rsa-scheme')) refuse('An RSA key needs `--rsa-scheme pkcs1|pss`: pkinative has no default RSA signature scheme.', 'utils/signer.ts:81');
+        if (type === 'rsa-pss' && f['rsa-scheme'] === 'pkcs1') refuse('An id-RSASSA-PSS key signs with RSA-PSS only.', 'utils/signer.ts:83');
+        if (f['rsa-scheme'] === 'pkcs1' && has('salt-length')) refuse('`--salt-length` applies to `--rsa-scheme pss` only.', 'utils/signer.ts:84');
+        if (signs && type === undefined && !has('rsa-scheme')) note('If the signing key is RSA, add `--rsa-scheme pkcs1|pss`: the CLI refuses an RSA key without one (exit 2). Only the key file can tell.', 'utils/signer.ts:81');
     }
     return out;
 }
@@ -762,11 +770,9 @@ function update() {
 /**
  * `sample` names the script under samples/ in the pkinative-cli
  * repository the preset reproduces; the fixture directory prefixes
- * ("$F"/, "$O"/) are dropped. A preset with an empty `sample`
- * reproduces no script: `doctor` and `schema manifest` come from the
- * CLI guide, and the four marked `surface` — the invocations
- * pkinative-cli 1.1.0 added — are written from cli-surface.json alone,
- * with its flags and placeholder file names.
+ * ("$F"/, "$O"/) are dropped. Two presets have no sample script:
+ * the CLI ships none for `doctor`, and `schema manifest` comes from
+ * the CLI guide.
  */
 const PRESETS = [
     { id: 'cert-inspect', label: 'cert inspect · read a certificate', sample: 'cert/cert-inspect', key: 'cert inspect', operands: ['leaf.crt.pem'] },
@@ -775,16 +781,16 @@ const PRESETS = [
     { id: 'chain-verify-revoked', label: 'chain verify · a revoked leaf, quietly', sample: 'chain/chain-verify-revoked', key: 'chain verify', operands: ['revoked.crt.pem'], flags: { untrusted: ['inter.crt.pem'], trust: ['root.crt.pem'], crl: ['inter.crl.pem'], at: '2027-01-01T00:00:00Z' }, globals: { quiet: true } },
     { id: 'crl-check', label: 'crl check · one certificate against a CRL', sample: 'crl/crl-check', key: 'crl check', operands: ['inter.crl.der'], flags: { cert: 'leaf.crt.pem', issuer: 'inter.crt.pem', at: '2027-01-01T00:00:00Z' } },
     { id: 'ocsp-request', label: 'ocsp request · write a request to send yourself', sample: 'ocsp/ocsp-request', key: 'ocsp request', flags: { cert: 'leaf.crt.pem', issuer: 'inter.crt.pem', output: 'ocsp-req.der' } },
-    { id: 'ocsp-inspect-request', label: 'ocsp inspect-request · read an OCSP request back (new in 1.1.0)', sample: '', surface: true, key: 'ocsp inspect-request', operands: ['ocsp-req.der'] },
+    { id: 'ocsp-inspect-request', label: 'ocsp inspect-request · read an OCSP request back', sample: 'ocsp/ocsp-inspect-request', key: 'ocsp inspect-request', operands: ['leaf.ocsp-req.der'] },
     { id: 'ocsp-check', label: 'ocsp check · judge a response', sample: 'ocsp/ocsp-check', key: 'ocsp check', operands: ['revoked.ocsp.der'], flags: { cert: 'revoked.crt.pem', issuer: 'inter.crt.pem', at: '2027-01-01T00:00:00Z' }, globals: { quiet: true } },
     { id: 'cms-sign', label: 'cms sign · detached Ed25519 signature', sample: 'cms/cms-sign', key: 'cms sign', flags: { content: 'content.txt', cert: 'ca.pem', key: 'ed25519.key.pem', detached: true, 'signing-time': '2027-01-01T00:00:00Z', output: 'content.p7s' } },
     { id: 'cms-verify', label: 'cms verify · verdict as a JSON summary', sample: 'cms/cms-verify', key: 'cms verify', operands: ['attached.p7s'], flags: { trust: ['root.crt.pem'], at: '2027-01-01T00:00:00Z' }, globals: { json: true, summary: true } },
     { id: 'tsp-request', label: 'tsp request · a time-stamp request with a nonce', sample: 'tsp/tsp-request', key: 'tsp request', flags: { data: 'content.txt', nonce: '42', output: 'req.tsq' } },
-    { id: 'tsp-inspect-request', label: 'tsp inspect-request · read a time-stamp request back (new in 1.1.0)', sample: '', surface: true, key: 'tsp inspect-request', operands: ['req.tsq'] },
+    { id: 'tsp-inspect-request', label: 'tsp inspect-request · read a time-stamp request back, as JSON', sample: 'tsp/tsp-inspect-request', key: 'tsp inspect-request', operands: ['content.tsq'], globals: { json: true } },
     { id: 'tsp-verify', label: 'tsp verify · response, request and data', sample: 'tsp/tsp-verify', key: 'tsp verify', flags: { response: 'content.tsr', request: 'content.tsq', data: 'content.txt', trust: ['root.crt.pem'], at: '2027-01-01T00:00:00Z' }, globals: { quiet: true } },
     { id: 'csr-create', label: 'csr create · a request from a JSON spec', sample: 'csr/csr-create', key: 'csr create', flags: { spec: 'csr.json', key: 'leaf.key.pem', encoding: 'der', output: 'req.der' } },
-    { id: 'acert-inspect', label: 'acert inspect · read an attribute certificate (new in 1.1.0)', sample: '', surface: true, key: 'acert inspect', operands: ['role.ac.pem'] },
-    { id: 'acert-verify-signature', label: 'acert verify-signature · one signature, against the AC issuer (new in 1.1.0)', sample: '', surface: true, key: 'acert verify-signature', operands: ['role.ac.pem'], flags: { issuer: 'ac-issuer.crt.pem' } },
+    { id: 'acert-inspect', label: 'acert inspect · read an attribute certificate', sample: 'acert/acert-inspect', key: 'acert inspect', operands: ['acert.pem'] },
+    { id: 'acert-verify-signature', label: 'acert verify-signature · one signature, against the AC issuer', sample: 'acert/acert-verify-signature', key: 'acert verify-signature', operands: ['acert.der'], flags: { issuer: 'ed25519.crt.pem' } },
     { id: 'p12-open', label: 'p12 open · with --password-file', sample: 'p12/p12-open', key: 'p12 open', operands: ['partner.p12'], flags: { 'certs-out': 'partner-chain.pem' }, globals: { json: true, summary: true }, password: { source: 'file', file: 'p12.pass' } },
     { id: 'key-check', label: 'key check · an encrypted key, password from the environment', sample: 'key/key-check', key: 'key check', operands: ['leaf.key.enc.pem'], flags: { 'key-type': 'ec-p256' }, globals: { json: true }, password: { source: 'env', file: '' } },
     { id: 'fingerprint-key-id', label: 'fingerprint · RFC 5280 key identifier', sample: 'fingerprint/fingerprint-key-id', key: 'fingerprint', operands: ['leaf.pub.pem'], flags: { 'key-id': true } },
@@ -817,9 +823,7 @@ function applyPreset(id) {
     renderAll();
     status('info', preset.sample
         ? `Preset from the pkinative-cli sample samples/${preset.sample}.sh (fixture paths shortened).`
-        : preset.surface
-            ? 'Preset written from the command surface (cli-surface.json); the file names are placeholders.'
-            : 'Preset from the CLI reference guide; the CLI ships no sample script for it.');
+        : 'Preset from the CLI reference guide; the CLI ships no sample script for it.');
     return true;
 }
 

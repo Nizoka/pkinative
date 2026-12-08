@@ -62,7 +62,7 @@
         "description": "pkinative-cli 1.1.0 puts the whole pkinative engine on the command line: 19 commands, offline, with a stable --json contract for scripts, CI and AI agents. It pins pkinative ^1.1.0, its only runtime dependency.",
         "inLanguage": "en",
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
         },
@@ -230,7 +230,7 @@
 pkinative doctor
 </code></pre>
 <p>The binary is <code>pkinative</code>. It runs on Node.js <code>^22.22.2 || ^24.14.1 || ^25.8.2 || &gt;=26.0.0</code> — the first releases that fix CVE-2026-21713, a variable-time PKCS#12 MAC comparison in Web Crypto — and <code>pkinative doctor</code> checks that floor. The package has exactly one runtime dependency, pkinative ^1.1.0, imported through one module and never inlined into the CLI&#39;s own CommonJS binary. It declares Node.js only; its CI also smoke-runs the built CLI under Deno and Bun, as information rather than a promise.</p>
-<p>Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release, whose six files are the tarball, <code>SHA256SUMS</code>, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:</p>
+<p>Every release is published from CI with npm provenance, a Sigstore build-provenance attestation and CycloneDX and SPDX SBOMs attached to the GitHub release; since pkinative-cli 1.1.0 that release has six files — the tarball, <code>SHA256SUMS</code>, the two SBOMs, the toolchain SBOM and the Sigstore bundle. To check what you installed:</p>
 <pre><code class="language-bash">npm pack pkinative-cli@1.1.0
 gh attestation verify pkinative-cli-1.1.0.tgz --repo Nizoka/pkinative-cli
 </code></pre>
@@ -390,7 +390,7 @@ pkinative chain verify server.pem --trust root.pem --untrusted ca.pem --json --s
 <tbody><tr>
 <td><code>manifest</code></td>
 <td>document</td>
-<td>Commands, flags, operands, exit codes, error classes, the wire form, each invocation&#39;s outputs and envelope status fields</td>
+<td>Commands, flags with their fixed defaults, operands, exit codes, error classes, the wire form, each invocation&#39;s outputs and envelope status fields</td>
 </tr>
 <tr>
 <td><code>errors</code></td>
@@ -492,6 +492,10 @@ pkinative schema summary cert inspect
 <tr>
 <td><code>csr</code></td>
 <td><code>create</code> without <code>--spec</code>, or with no public key (derived from <code>--key</code> only for an unencrypted key)</td>
+</tr>
+<tr>
+<td><code>acert</code></td>
+<td><code>verify-signature</code> without <code>--issuer</code>, once the attribute certificate has been read</td>
 </tr>
 <tr>
 <td><code>chain</code></td>
@@ -660,7 +664,7 @@ pkinative schema summary cert inspect
 </tr>
 <tr>
 <td><code>PKI_X509_EXTENSION_MALFORMED</code></td>
-<td><code>cert inspect --raw-extensions</code> (keeps every extension undecoded)</td>
+<td><code>cert inspect --raw-extensions</code> (keeps every extension undecoded; <code>csr inspect</code> has the flag too, the other readers that raise this code have none)</td>
 </tr>
 <tr>
 <td><code>PKI_KEY_ENCRYPTION_UNSUPPORTED</code></td>

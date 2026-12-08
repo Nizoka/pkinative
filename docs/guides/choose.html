@@ -62,7 +62,7 @@
         "description": "Choose pkinative for strict, dependency-free PKI in any JavaScript runtime — certificates, paths and revocation, CMS and timestamps, PKCS#8 and PKCS#12 — with every refusal explained by a stable code. Choose another tool for what it will never do, listed below.",
         "inLanguage": "en",
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
         },
@@ -260,7 +260,7 @@
 <td>A conversation needs PKI tools: 38 typed tools, seven prompts and sandboxed file resources, a negative verdict that is data rather than an error, and no key byte or network call, ever. Node.js 22.22.2, 24.14.1 or 25.8.2 and later (the engine&#39;s floor)</td>
 </tr>
 </tbody></table>
-<p>The CLI and the MCP server are thin wrappers: neither adds a PKI decision of its own, both pin pkinative ^1.1.0, both carry the engine&#39;s <code>PKI_*</code> codes verbatim, and both reach every runtime export of the engine release they pin, 1.1.0. What they add is the boundary the engine deliberately lacks — files and exit codes for the CLI, a sandbox and an MCP protocol surface for the server — and the <a href="errors.html#where-the-codes-surface">errors guide</a> shows how one failure looks on each.</p>
+<p>The CLI and the MCP server are thin wrappers: neither adds a PKI decision of its own, both pin pkinative ^1.1.0, both carry the engine&#39;s <code>PKI_*</code> codes verbatim, and both reach every runtime export of the engine release they were built on, 1.1.0. What they add is the boundary the engine deliberately lacks — files and exit codes for the CLI, a sandbox and an MCP protocol surface for the server — and the <a href="errors.html#where-the-codes-surface">errors guide</a> shows how one failure looks on each.</p>
 <p>Every capability <code>docs/data/surfaces.json</code> lists, by surface:</p>
 <table tabindex="0">
 <thead>

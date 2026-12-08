@@ -46,12 +46,10 @@
         "publisher": { "@id": "https://2x2.fr/#organization" }
       },
       {
-        "@type": "Organization",
-        "@id": "https://pkinative.dev/#org",
+        "@type": "Person",
+        "@id": "https://pkinative.dev/#author",
         "name": "Nizoka",
-        "url": "https://pkinative.dev/",
-        "logo": "https://pkinative.dev/assets/logo.svg",
-        "sameAs": ["https://github.com/Nizoka/pkinative", "https://www.npmjs.com/package/pkinative"]
+        "url": "https://github.com/Nizoka"
       },
       {
         "@type": "Organization",
@@ -69,10 +67,11 @@
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Cross-platform",
         "codeRepository": "https://github.com/Nizoka/pkinative",
+        "sameAs": ["https://github.com/Nizoka/pkinative", "https://www.npmjs.com/package/pkinative"],
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "author": { "@id": "https://pkinative.dev/#org" },
+        "author": { "@id": "https://pkinative.dev/#author" },
         "publisher": { "@id": "https://2x2.fr/#organization" },
         "softwareVersion": "1.1.0",
         "downloadUrl": "https://www.npmjs.com/package/pkinative",
@@ -103,7 +102,7 @@
         "codeRepository": "https://github.com/Nizoka/pkinative-cli",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
-        "author": { "@id": "https://pkinative.dev/#org" },
+        "author": { "@id": "https://pkinative.dev/#author" },
         "publisher": { "@id": "https://2x2.fr/#organization" },
         "isBasedOn": { "@id": "https://pkinative.dev/#library" },
         "description": "The pkinative command line: inspect and verify certificates, requests, CRLs, OCSP responses, CMS and timestamps; build and validate paths; create certificates, requests and signatures; open PKCS#8 and PKCS#12 — offline, with a --json contract for agents."
@@ -119,7 +118,7 @@
         "codeRepository": "https://github.com/Nizoka/pkinative-mcp",
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": true,
-        "author": { "@id": "https://pkinative.dev/#org" },
+        "author": { "@id": "https://pkinative.dev/#author" },
         "publisher": { "@id": "https://2x2.fr/#organization" },
         "isBasedOn": { "@id": "https://pkinative.dev/#library" },
         "description": "A Model Context Protocol server for PKI on the pkinative engine: typed tools and prompts over stdio or Streamable HTTP, no network access, no key byte returned."
@@ -265,7 +264,7 @@
         <article class="feature-card">
           <div class="feature-icon fi-mcp"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10M12 8v4l3 2"/></svg></div>
           <h3>Built for agents</h3>
-          <p>Stable machine-readable error and reason codes, a diagnostics channel, <a href="llms.txt">llms.txt</a>, a generated <a href="assets/api.json">API manifest</a> and gate rules that prove an agent can use every export from the docs alone — and an <a href="guides/mcp.html">MCP server</a> that hands an assistant 34 typed tools.</p>
+          <p>Stable machine-readable error and reason codes, a diagnostics channel, <a href="llms.txt">llms.txt</a>, a generated <a href="assets/api.json">API manifest</a> and gate rules that prove an agent can use every export from the docs alone — and an <a href="guides/mcp.html">MCP server</a> that hands an assistant 38 typed tools.</p>
         </article>
       </div>
     </div>
@@ -462,7 +461,7 @@ try {
       <div class="origin">
         <p>pkinative is the third library of the <em>native</em> family, after <a href="https://github.com/Nizoka/pdfnative" target="_blank" rel="noopener">pdfnative</a> and <a href="https://github.com/Nizoka/zipnative" target="_blank" rel="noopener">zipnative</a>. It began as pdfnative's PAdES signature stack, where an ASN.1 decoder that guessed was a liability, and became the library that reads the certificate rather than the one that trusts it.</p>
         <p>The same doctrine runs through all three: zero runtime dependencies, one quality gate, conformance against corpora the project did not write, and human review before anything is published.</p>
-        <p>pkinative is published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a>, as pdfnative and zipnative are; it is MIT-licensed and free. Three things fund the time spent on it: <a href="https://github.com/sponsors/Nizoka" target="_blank" rel="noopener">GitHub Sponsors</a>; a licence of <a href="https://plika.app" target="_blank" rel="noopener">Plika</a>, its author's personal-finance application — the purchase of that product, not a donation; and Bitcoin, at the address <a href="https://github.com/Nizoka/pkinative/blob/main/SUPPORT.md#bitcoin" target="_blank" rel="noopener">SUPPORT.md</a> gives and checks. None of them buys support or priority.</p>
+        <p>pkinative is published by <a href="https://2x2.fr/en/" target="_blank" rel="noopener">2x2</a>, as pdfnative and zipnative are; it is MIT-licensed and free. Three things fund the time spent on it: <a href="https://github.com/sponsors/Nizoka" target="_blank" rel="noopener">GitHub Sponsors</a>; a licence of <a href="https://plika.app" target="_blank" rel="noopener">Plika</a>, its author's personal-finance application — the purchase of that product, not a donation; and Bitcoin, at the address <a href="https://github.com/Nizoka/pkinative/blob/main/SUPPORT.md#bitcoin" target="_blank" rel="noopener">SUPPORT.md</a> gives. What GitHub Sponsors or Bitcoin brings is business income of 2x2, not a donation, and comes with no tax receipt. None of the three buys support or priority.</p>
       </div>
     </div>
   </section>

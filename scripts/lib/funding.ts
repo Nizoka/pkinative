@@ -1,16 +1,18 @@
 /**
  * pkinative — the funding channels, checked
  * =========================================
- * The ways to fund the project agree in the five places a reader or a tool
+ * The ways to fund the project agree in the six places a reader or a tool
  * looks, and the one Bitcoin address is the same everywhere and passes its
  * bech32 checksum. Ported from pkinative-cli and pkinative-mcp, which hold
- * the same address the same way.
+ * the same address the same way; the channel links of SUPPORT.md, of
+ * funding.json and of the landing page are held here as well.
  *
  *   .github/FUNDING.yml   GitHub's Sponsor button
  *   package.json funding  npm fund, and the npm package page
  *   README.md             the repository's front page and the npm page
  *   SUPPORT.md            "### Bitcoin": the address and its BIP-21 URI
  *   funding.json          the fundingjson.org manifest
+ *   docs/index.html       the landing page of pkinative.dev
  *
  * @module scripts/lib/funding
  */
@@ -21,13 +23,14 @@ export const SPONSORS = 'https://github.com/sponsors/Nizoka';
 export const PLIKA = 'https://plika.app';
 export const BITCOIN_ANCHOR = 'https://github.com/Nizoka/pkinative/blob/main/SUPPORT.md#bitcoin';
 
-/** The text of the five files, as the rule reads them. */
+/** The text of the six files, as the rule reads them. */
 export interface FundingInputs {
     readonly fundingYml: string;
     readonly packageFunding: unknown;
     readonly readme: string;
     readonly support: string;
     readonly fundingJson: string;
+    readonly landing: string;
 }
 
 /** One disagreement, attributed to the file to fix. */
@@ -39,9 +42,9 @@ export interface FundingFinding {
 const ADDRESS = /\b(?:bc|tb)1[02-9ac-hj-np-z]{6,87}\b/gi;
 
 /**
- * Check that the five files name the same channels and one valid address.
+ * Check that the six files name the same channels and one valid address.
  *
- * @param input - The text of the five files.
+ * @param input - The text of the six files.
  * @returns Every disagreement; empty when they agree.
  */
 export function checkFunding(input: FundingInputs): FundingFinding[] {
@@ -68,6 +71,10 @@ export function checkFunding(input: FundingInputs): FundingFinding[] {
     for (const url of [SPONSORS, PLIKA, BITCOIN_ANCHOR]) {
         if (!urls.includes(url)) out.push({ file: 'package.json', message: `funding does not list ${url}` });
         if (url !== BITCOIN_ANCHOR && !input.readme.includes(url)) out.push({ file: 'README.md', message: `does not link ${url}` });
+        if (url !== BITCOIN_ANCHOR && !input.support.includes(url)) out.push({ file: 'SUPPORT.md', message: `does not link ${url}` });
+        if (!input.landing.includes(url)) out.push({ file: 'docs/index.html', message: `does not link ${url}` });
     }
+    // A Plika licence is a purchase, not a channel of the manifest: only the sponsors page is required there.
+    if (!input.fundingJson.includes(SPONSORS)) out.push({ file: 'funding.json', message: `does not name ${SPONSORS}` });
     return out;
 }

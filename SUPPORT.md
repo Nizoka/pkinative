@@ -50,7 +50,7 @@ If pkinative saves you time or money, three things keep its development sustaina
 - **Bitcoin** — the address [below](#bitcoin).
 
 pkinative is published by [2x2](https://2x2.fr/en/). What GitHub Sponsors or Bitcoin brings is business income of 2x2, not a donation: it comes with no tax receipt,
-and it buys nothing in pkinative — neither support nor priority.
+and it buys no support, priority or response time. The only counterparts are those the GitHub Sponsors page describes; a payment in Bitcoin has none.
 
 Starring the repository helps too.
 
@@ -62,7 +62,7 @@ Native SegWit (bech32, P2WPKH) on the Bitcoin mainnet:
 bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk
 ```
 
-BIP-21 URI, for a wallet that opens links: [`bitcoin:bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk`](bitcoin:bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk).
+BIP-21 URI, to paste into a wallet: `bitcoin:bc1q2yja00rn7rc2t4un667qsn0hld32dsapfh87rk`.
 
 Copy the address from this file in the repository, and check its first and last characters in your wallet before you send: a payment in Bitcoin is not refundable.
 The same address is in [`funding.json`](funding.json) and [README.md](README.md), and `package.json` (`npm fund`) and `.github/FUNDING.yml` link to this section;

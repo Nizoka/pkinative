@@ -10,6 +10,7 @@ const repo = (): FundingInputs => ({
     readme: readFileSync('README.md', 'utf8'),
     support: readFileSync('SUPPORT.md', 'utf8'),
     fundingJson: readFileSync('funding.json', 'utf8'),
+    landing: readFileSync('docs/index.html', 'utf8'),
 });
 const messages = (input: FundingInputs): string => checkFunding(input).map((f) => `${f.file}: ${f.message}`).join('\n');
 
@@ -43,5 +44,13 @@ describe('funding rule', () => {
         expect(messages({ ...tree, support: tree.support.replace('### Bitcoin', '### BTC') })).toMatch(/no "### Bitcoin" section/);
         expect(messages({ ...tree, support: tree.support.split(`bitcoin:${ADDRESS}`).join('') })).toMatch(/gives no BIP-21 URI/);
         expect(messages({ ...tree, readme: tree.readme.split('https://plika.app').join('') })).toMatch(/README\.md: does not link https:\/\/plika\.app/);
+    });
+
+    it('should hold the channel links of SUPPORT.md, funding.json and the landing page', () => {
+        const tree = repo();
+        const sponsors = 'https://github.com/sponsors/Nizoka';
+        expect(messages({ ...tree, support: tree.support.split(sponsors).join('') })).toContain(`SUPPORT.md: does not link ${sponsors}`);
+        expect(messages({ ...tree, fundingJson: tree.fundingJson.split(sponsors).join('') })).toContain(`funding.json: does not name ${sponsors}`);
+        expect(checkFunding({ ...tree, landing: '' }).map((f) => f.file)).toEqual(['docs/index.html', 'docs/index.html', 'docs/index.html']);
     });
 });

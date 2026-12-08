@@ -62,7 +62,7 @@
         "description": "pkinative-mcp 1.1.0 gives AI assistants the pkinative engine as 38 typed tools, seven prompts and sandboxed file resources, over stdio or loopback Streamable HTTP, with no network access, ever. It pins pkinative ^1.1.0.",
         "inLanguage": "en",
         "author": {
-          "@type": "Organization",
+          "@type": "Person",
           "name": "Nizoka",
           "url": "https://github.com/Nizoka"
         },
@@ -584,7 +584,7 @@ pkinative-mcp
 <td>The engine threw something that is not a <code>PkiError</code>: a bug, to report with a reproduction</td>
 </tr>
 </tbody></table>
-<p>Two real results, from the 1.1.0 server. The first <code>PKI_*</code> code is raised by the server&#39;s own label check before any byte reaches the engine; since pkinative-mcp 1.1.0 its <code>data</code> carries <code>engineError</code> and <code>errorClass</code> all the same, as for each of the six <code>PKI_*</code> codes the server raises itself:</p>
+<p>Two real results, from the 1.1.0 server. The first <code>PKI_*</code> code is raised by the server&#39;s own label check before any byte reaches the engine; since pkinative-mcp 1.1.0 its <code>data</code> carries <code>engineError</code> all the same, beside the <code>errorClass</code> it already had, and each of the six <code>PKI_*</code> codes the server raises itself carries both:</p>
 <pre><code class="language-json">{&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;inspect_certificate failed [PKI_PEM_UNEXPECTED_LABEL]: certificate (fixtures/leaf.key.pem) holds no CERTIFICATE or X509 CERTIFICATE or TRUSTED CERTIFICATE PEM block (labels present: PRIVATE KEY).&quot;}],&quot;isError&quot;:true,&quot;_meta&quot;:{&quot;error&quot;:{&quot;code&quot;:&quot;PKI_PEM_UNEXPECTED_LABEL&quot;,&quot;message&quot;:&quot;certificate (fixtures/leaf.key.pem) holds no CERTIFICATE or X509 CERTIFICATE or TRUSTED CERTIFICATE PEM block (labels present: PRIVATE KEY).&quot;,&quot;data&quot;:{&quot;errorClass&quot;:&quot;input&quot;,&quot;engineError&quot;:&quot;PkiEncodingError&quot;,&quot;path&quot;:&quot;certificate&quot;,&quot;remedy&quot;:&quot;inspect_private_key reads the PRIVATE KEY block; convert_pem mode:&#39;decode&#39; (lists the labels present)&quot;}}}}
 {&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;create_certificate failed [RSA_SCHEME_REQUIRED]: An RSA key needs signer.rsaScheme:&#39;pkcs1&#39;|&#39;pss&#39;: pkinative has no default RSA signature scheme.&quot;}],&quot;isError&quot;:true,&quot;_meta&quot;:{&quot;error&quot;:{&quot;code&quot;:&quot;RSA_SCHEME_REQUIRED&quot;,&quot;message&quot;:&quot;An RSA key needs signer.rsaScheme:&#39;pkcs1&#39;|&#39;pss&#39;: pkinative has no default RSA signature scheme.&quot;,&quot;data&quot;:{&quot;path&quot;:&quot;signer.rsaScheme&quot;,&quot;remedy&quot;:&quot;rsaScheme:&#39;pkcs1&#39;|&#39;pss&#39;&quot;}}}}
 </code></pre>

@@ -195,5 +195,6 @@ What the gate and the agents work with. Nothing here changes what the package ex
 
 - **Open an issue** describing the use case and the standard that defines it.
 - **Report a conformance case** with the conformance template — the corpus grows from real certificates.
-- **Sponsor** development through [GitHub Sponsors](https://github.com/sponsors/Nizoka), or by buying a licence of [Plika](https://plika.app), the author's personal-finance application — see [SUPPORT.md](SUPPORT.md).
 - **Contribute** — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Funding sustains the work and does not order it: what GitHub Sponsors, a Plika licence or Bitcoin pays for, and what none of them buys, is in [SUPPORT.md](SUPPORT.md#sparkles-sponsor).
